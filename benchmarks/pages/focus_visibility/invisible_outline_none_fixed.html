@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Benchmark: Fixed Focus Indicator</title>
+    <style>
+        body { font-family: sans-serif; padding: 2rem; max-width: 600px; margin: auto; }
+        .btn {
+            display: inline-block;
+            padding: 0.6rem 1.2rem;
+            background: #2b6cb0;
+            color: #ffffff;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            cursor: pointer;
+            text-decoration: none;
+            margin-right: 0.5rem;
+        }
+        /* Fixed CSS: Accessible focus-visible outline applied */
+        .btn:focus-visible, input:focus-visible {
+            outline: 3px solid #2b6cb0 !important;
+            outline-offset: 2px !important;
+        }
+        input {
+            padding: 0.5rem;
+            width: 100%;
+            margin-bottom: 1rem;
+            box-sizing: border-box;
+        }
+    </style>
+</head>
+<body>
+    <h1>User Profile Settings (Fixed)</h1>
+    <p>This form now restores accessible keyboard focus rings via <code>:focus-visible</code>.</p>
+
+    <label for="display-name">Display Name</label>
+    <input type="text" id="display-name" value="Alex Johnson">
+
+    <button type="button" class="btn" id="save-btn">Save Changes</button>
+    <a href="#cancel" class="btn" style="background: #718096;" id="cancel-link">Cancel</a>
+</body>
+</html>

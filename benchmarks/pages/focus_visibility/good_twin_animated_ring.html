@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Benchmark: Good Twin - Animated Pulsing Focus Ring</title>
+    <style>
+        body { font-family: sans-serif; padding: 2rem; max-width: 600px; margin: auto; }
+        @keyframes pulse-ring {
+            0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7); }
+            70% { box-shadow: 0 0 0 8px rgba(74, 222, 128, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
+        }
+        .btn-pulse {
+            padding: 0.8rem 1.6rem; background: #15803d; color: white;
+            border: none; border-radius: 6px; font-size: 1rem; cursor: pointer;
+        }
+        /* Custom animated focus indicator without standard outline */
+        .btn-pulse:focus, .btn-pulse:focus-visible {
+            outline: none;
+            animation: pulse-ring 1.5s infinite;
+            background: #166534;
+            box-shadow: 0 0 0 4px #86efac;
+        }
+    </style>
+</head>
+<body>
+    <h1>Cloud Backup Manager</h1>
+    <p>This button uses an animated glowing focus indicator.</p>
+    <button type="button" class="btn-pulse" id="backup-btn">Start Cloud Backup</button>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Benchmark: Good Twin - Accessible ARIA Tablist</title>
+    <style>
+        body { font-family: sans-serif; padding: 2rem; max-width: 600px; margin: auto; }
+        .tablist { display: flex; border-bottom: 2px solid #e2e8f0; }
+        .tab-btn {
+            padding: 0.6rem 1.2rem; background: none; border: none; border-bottom: 2px solid transparent;
+            cursor: pointer; font-weight: bold;
+        }
+        .tab-btn[aria-selected="true"] { border-color: #3182ce; color: #3182ce; }
+        .tabpanel { padding: 1rem 0; }
+        button, input { padding: 0.5rem; margin-top: 0.5rem; }
+    </style>
+</head>
+<body>
+    <h1>Dashboard Tabs</h1>
+    <div role="tablist" aria-label="Dashboard Sections" class="tablist">
+        <button role="tab" id="tab-1" aria-selected="true" aria-controls="panel-1" class="tab-btn" tabindex="0">Overview</button>
+        <button role="tab" id="tab-2" aria-selected="false" aria-controls="panel-2" class="tab-btn" tabindex="-1">Settings</button>
+    </div>
+
+    <div role="tabpanel" id="panel-1" aria-labelledby="tab-1" class="tabpanel">
+        <p>Overview Content</p>
+        <button id="view-stats">View Statistics</button>
+    </div>
+
+    <div role="tabpanel" id="panel-2" aria-labelledby="tab-2" class="tabpanel" hidden>
+        <p>Settings Content</p>
+    </div>
+</body>
+</html>

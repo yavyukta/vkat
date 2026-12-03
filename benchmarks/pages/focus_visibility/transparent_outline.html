@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Benchmark: Transparent Outline (Invisible Focus Indicator)</title>
+    <style>
+        body { font-family: sans-serif; padding: 2rem; max-width: 600px; margin: auto; }
+        .btn {
+            padding: 0.6rem 1.2rem; background: #4a5568; color: white; border: none;
+            border-radius: 4px; cursor: pointer; font-size: 1rem;
+        }
+        /* Deceptive CSS: has outlineStyle and outlineWidth, but outlineColor is transparent! */
+        .btn:focus, .btn:focus-visible {
+            outline: 3px solid transparent !important;
+            box-shadow: none !important;
+        }
+    </style>
+</head>
+<body>
+    <h1>Security Preferences</h1>
+    <p>This button deceptively defines <code>outline: 3px solid transparent</code>.</p>
+    <button type="button" class="btn" id="revoke-btn">Revoke Access Tokens</button>
+</body>
+</html>

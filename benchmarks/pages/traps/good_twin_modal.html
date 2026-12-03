@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Benchmark: Good Twin - Accessible Dialog Modal</title>
+    <style>
+        body { font-family: sans-serif; padding: 2rem; max-width: 600px; margin: auto; }
+        dialog { border: 2px solid #3182ce; border-radius: 8px; padding: 2rem; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        dialog::backdrop { background: rgba(0,0,0,0.5); }
+        button, input { padding: 0.5rem 1rem; margin: 0.5rem 0; font-size: 1rem; }
+    </style>
+</head>
+<body>
+    <h1>Terms of Service Agreement</h1>
+    <p>Please review our terms before proceeding.</p>
+
+    <button id="open-btn">Open Terms Modal</button>
+
+    <div style="margin-top: 1rem;">
+        <input type="checkbox" id="agree-checkbox">
+        <label for="agree-checkbox">I understand the terms</label>
+    </div>
+
+    <!-- Valid, Accessible Native Dialog Modal -->
+    <dialog id="terms-dialog" aria-labelledby="dialog-title" aria-modal="true">
+        <h2 id="dialog-title">Terms & Conditions</h2>
+        <p>This is a standard modal dialog with proper keyboard accessibility.</p>
+        <button id="accept-btn">Accept</button>
+        <button id="close-btn">Close (or press Esc)</button>
+    </dialog>
+
+    <script>
+        const dialog = document.getElementById('terms-dialog');
+        const openBtn = document.getElementById('open-btn');
+        const closeBtn = document.getElementById('close-btn');
+        const acceptBtn = document.getElementById('accept-btn');
+
+        openBtn.addEventListener('click', () => dialog.showModal());
+        closeBtn.addEventListener('click', () => dialog.close());
+        acceptBtn.addEventListener('click', () => dialog.close());
+    </script>
+</body>
+</html>

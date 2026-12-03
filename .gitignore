@@ -1,0 +1,28 @@
+# Python environments & caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+
+# Runtime SQLite database
+vkat.db
+*.db-journal
+*.sqlite
+
+# Generated scan reports & temporary screenshot artifacts
+reports/report_*.html
+reports/artifacts/
+vkat_export.csv
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

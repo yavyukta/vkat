@@ -1,5 +1,23 @@
-project started
-next we are going to make the roadmap
-we sent the proposal to the professor
-we tried to extend the presentation date
+project: Verifiable Keyboard-Accessibility Testing (VKAT)
+author: Jitendra Yadav (MCA Minor Project, Tezpur University)
+status: 24-case benchmark suite + CLI export & benchmark commands complete!
 
+achieved:
+  1. Playwright Tab-Walker & Trace Engine
+  2. Element Fingerprinting & Similarity Matching
+  3. SQLite Database Layer
+  4. All 4 Analyzers: Trap, Focus Visibility, Skip-Link, Focus-Order
+  5. Retest Verification Workflow (Fixed / Still Present / New / Regressed)
+  6. Standalone HTML Evidence Reports with Screenshots
+  7. Scaled Benchmark Suite: 24 controlled test pages (12 faults + 12 good twins)
+  8. axe-core integration & comparative evaluation runner
+  9. First-class CLI commands:
+      - vkat scan <url>
+      - vkat retest <url> --baseline <run_id>
+      - vkat report <run_id>
+      - vkat benchmark [--compare-axe] [--chart]
+      - vkat export [--format csv|json] [--output path]
+  10. Generated thesis charts:
+      - reports/evaluation_metrics.png (100% F1-score across 24 cases)
+      - reports/tool_comparison.png (VKAT vs axe-core recall)
+      - reports/issues_export.csv (database export)

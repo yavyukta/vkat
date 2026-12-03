@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VKAT - Verifiable Keyboard-Accessibility Testing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0f172a;
+      --bg-secondary: #1e293b;
+      --bg-tertiary: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-blue: #3b82f6;
+      --accent-blue-hover: #2563eb;
+      --border-color: #334155;
+      --badge-critical: #ef4444;
+      --badge-high: #f97316;
+      --badge-medium: #eab308;
+      --badge-pass: #22c55e;
+      --badge-review: #a855f7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      display: flex;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Sidebar Navigation */
+    .sidebar {
+      width: 280px;
+      background-color: var(--bg-secondary);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 10;
+    }
+
+    .brand {
+      padding: 24px 20px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #60a5fa;
+    }
+    .brand-title .badge {
+      font-size: 0.65rem;
+      background: rgba(59, 130, 246, 0.2);
+      border: 1px solid #3b82f6;
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: #93c5fd;
+    }
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .nav-menu {
+      list-style: none;
+      padding: 16px 12px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .nav-item:hover {
+      background-color: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+    }
+    .nav-item.active {
+      background-color: var(--accent-blue);
+      color: #ffffff;
+    }
+    .nav-item svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
+
+    .sidebar-footer {
+      padding: 16px;
+      border-top: 1px solid var(--border-color);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* Main Content Area */
+    .main-content {
+      margin-left: 280px;
+      flex: 1;
+      padding: 32px 40px;
+      max-width: 1300px;
+    }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; animation: fadeIn 0.2s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .header-bar {
+      margin-bottom: 28px;
+    }
+    .header-bar h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .header-bar p {
+      color: var(--text-muted);
+      margin-top: 6px;
+      font-size: 0.95rem;
+    }
+
+    /* Cards */
+    .card {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Inputs & Forms */
+    .form-group {
+      margin-bottom: 20px;
+    }
+    .form-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .form-control {
+      width: 100%;
+      background-color: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 12px 14px;
+      color: var(--text-main);
+      font-size: 0.95rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-control:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+    }
+
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .chip {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      padding: 4px 10px;
+      border-radius: 100px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .chip:hover {
+      background: var(--accent-blue);
+      color: #ffffff;
+      border-color: var(--accent-blue);
+    }
+
+    .form-row {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .toggle-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+      font-size: 0.9rem;
+      color: var(--text-main);
+    }
+    .toggle-input {
+      width: 40px;
+      height: 22px;
+      appearance: none;
+      background-color: var(--bg-tertiary);
+      border-radius: 11px;
+      position: relative;
+      cursor: pointer;
+      outline: none;
+      transition: background-color 0.2s;
+    }
+    .toggle-input:checked {
+      background-color: var(--accent-blue);
+    }
+    .toggle-input::before {
+      content: '';
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      top: 3px;
+      left: 3px;
+      background-color: white;
+      transition: transform 0.2s;
+    }
+    .toggle-input:checked::before {
+      transform: translateX(18px);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+    }
+    .btn-primary {
+      background-color: var(--accent-blue);
+      color: #ffffff;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--accent-blue-hover);
+    }
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .btn-secondary {
+      background-color: var(--bg-tertiary);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+    }
+    .btn-secondary:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.8rem;
+    }
+
+    /* Terminal Logs */
+    .terminal {
+      background-color: #030712;
+      border: 1px solid #1f2937;
+      border-radius: 8px;
+      padding: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      color: #10b981;
+      height: 200px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      line-height: 1.5;
+    }
+
+    /* Tables */
+    .table-container {
+      overflow-x: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.88rem;
+    }
+    th {
+      background-color: var(--bg-primary);
+      padding: 12px 16px;
+      color: var(--text-muted);
+      font-weight: 600;
+      border-bottom: 1px solid var(--border-color);
+    }
+    td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-color);
+      color: var(--text-main);
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background-color: rgba(255, 255, 255, 0.02); }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 9999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .badge-critical { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid #ef4444; }
+    .badge-high { background: rgba(249, 115, 22, 0.2); color: #fb923c; border: 1px solid #f97316; }
+    .badge-medium { background: rgba(234, 179, 8, 0.2); color: #facc15; border: 1px solid #eab308; }
+    .badge-pass { background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid #22c55e; }
+    .badge-review { background: rgba(168, 85, 247, 0.2); color: #c084fc; border: 1px solid #a855f7; }
+
+    /* Stat Cards Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+    .stat-val {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #60a5fa;
+      margin-top: 4px;
+    }
+    .stat-lbl {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Modal for preview */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 30px;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal-box {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      width: 100%;
+      height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-body {
+      flex: 1;
+      background: #ffffff;
+    }
+    .modal-body iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+    .close-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+    .close-btn:hover { color: #ffffff; }
+
+    .chart-container {
+      text-align: center;
+      background: #ffffff;
+      padding: 16px;
+      border-radius: 8px;
+      margin-top: 16px;
+    }
+    .chart-container img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-title">
+        VKAT <span class="badge">v0.1.0</span>
+      </div>
+      <div class="brand-sub">Verifiable Keyboard A11y Testing</div>
+      <div class="brand-sub" style="font-size: 0.7rem; color: #64748b; margin-top: 2px;">Dept. of CSE, Tezpur University</div>
+    </div>
+
+    <ul class="nav-menu">
+      <li class="nav-item active" onclick="switchTab('scanner')">
+        <svg viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <span>Live Scanner</span>
+      </li>
+      <li class="nav-item" onclick="switchTab('history')">
+        <svg viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span>Scan History</span>
+      </li>
+      <li class="nav-item" onclick="switchTab('retest')">
+        <svg viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        <span>Retest Verification</span>
+      </li>
+      <li class="nav-item" onclick="switchTab('benchmarks')">
+        <svg viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        <span>Benchmark & Charts</span>
+      </li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <strong>System Mode:</strong> Local Server Active<br>
+      <strong>Engine:</strong> Chromium Playwright<br>
+      <strong>Guide:</strong> Dr. Ramesh Vatambeti
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <!-- 1. LIVE SCANNER TAB -->
+    <div id="tab-scanner" class="tab-pane active">
+      <div class="header-bar">
+        <h1>Keyboard Accessibility Scanner</h1>
+        <p>Simulate Tab navigation, record active focus movement, and verify WCAG compliance.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Run Automated Scan</div>
+
+        <div class="form-group">
+          <label class="form-label" for="scan-url">Target URL or Local File Path</label>
+          <input type="text" id="scan-url" class="form-control" placeholder="https://example.com or file:///C:/path/to/page.html" value="https://tezu.samarth.edu.in/index.php/site/login">
+          
+          <div class="preset-chips">
+            <span class="chip" onclick="setPreset('https://tezu.samarth.edu.in/index.php/site/login')">Tezpur Samarth Portal</span>
+            <span class="chip" onclick="setPreset('file:///C:/Users/yjite/Desktop/project/benchmarks/pages/traps/trap_input_loop.html')">Benchmark: Trap Fault</span>
+            <span class="chip" onclick="setPreset('file:///C:/Users/yjite/Desktop/project/benchmarks/pages/traps/good_twin_modal.html')">Benchmark: Trap Control</span>
+            <span class="chip" onclick="setPreset('file:///C:/Users/yjite/Desktop/project/benchmarks/pages/focus_visibility/outline_none_all.html')">Benchmark: Invisible Focus</span>
+            <span class="chip" onclick="setPreset('file:///C:/Users/yjite/Desktop/project/benchmarks/pages/skip_links/missing_skip_link.html')">Benchmark: Missing Skip Link</span>
+          </div>
+        </div>
+
+        <div class="form-row" style="margin-bottom: 20px;">
+          <label class="toggle-wrapper">
+            <input type="checkbox" id="scan-headed" class="toggle-input">
+            <span>Watch live in Chromium (Headed mode)</span>
+          </label>
+
+          <div style="display: flex; align-items: center; gap: 10px; margin-left: auto;">
+            <label class="form-label" style="margin: 0;" for="scan-steps">Max Tab Steps:</label>
+            <input type="number" id="scan-steps" class="form-control" style="width: 80px; padding: 6px 10px;" value="35" min="5" max="150">
+          </div>
+        </div>
+
+        <button id="btn-start-scan" class="btn btn-primary" onclick="startScan()">
+          <svg style="width: 18px; height: 18px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Start Keyboard Scan
+        </button>
+      </div>
+
+      <!-- Live Terminal Console -->
+      <div class="card" id="scan-terminal-card" style="display: none;">
+        <div class="card-title" style="justify-content: space-between;">
+          <span>Live Execution Console</span>
+          <span id="scan-status-badge" class="badge badge-medium">RUNNING</span>
+        </div>
+        <div id="scan-terminal" class="terminal">Waiting for process...</div>
+
+        <div id="scan-success-banner" style="display: none; margin-top: 16px; padding: 16px; background: rgba(34, 197, 94, 0.1); border: 1px solid #22c55e; border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <strong style="color: #4ade80;">Scan Complete!</strong>
+              <div id="scan-summary-text" style="color: var(--text-muted); font-size: 0.85rem; margin-top: 4px;">Report is ready to view.</div>
+            </div>
+            <button id="btn-open-report" class="btn btn-primary btn-sm" onclick="openCurrentReport()">View Visual Report</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. SCAN HISTORY TAB -->
+    <div id="tab-history" class="tab-pane">
+      <div class="header-bar" style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <h1>Scan History & Reports</h1>
+          <p>Database of all previous keyboard accessibility runs stored in SQLite.</p>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="loadRunsHistory()">Refresh</button>
+      </div>
+
+      <div class="card">
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Date / Time</th>
+                <th>Target URL</th>
+                <th>Status</th>
+                <th>Issues Detected</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="runs-table-body">
+              <tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 30px;">Loading runs...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. RETEST VERIFICATION TAB -->
+    <div id="tab-retest" class="tab-pane">
+      <div class="header-bar">
+        <h1>Retest Verification Hub</h1>
+        <p>Compare modified pages against a baseline run to verify whether fixes worked.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Retest Against Baseline</div>
+
+        <div class="form-group">
+          <label class="form-label" for="retest-baseline">Select Baseline Run ID</label>
+          <select id="retest-baseline" class="form-control">
+            <option value="">-- Choose a previous run --</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="retest-url">Modified Page URL (with fix applied)</label>
+          <input type="text" id="retest-url" class="form-control" placeholder="https://... or file:///... fixed version">
+        </div>
+
+        <div class="form-row" style="margin-bottom: 20px;">
+          <label class="toggle-wrapper">
+            <input type="checkbox" id="retest-headed" class="toggle-input">
+            <span>Watch browser live (Headed)</span>
+          </label>
+        </div>
+
+        <button id="btn-start-retest" class="btn btn-primary" onclick="startRetest()">
+          Run Retest Verification
+        </button>
+      </div>
+
+      <div class="card" id="retest-terminal-card" style="display: none;">
+        <div class="card-title" style="justify-content: space-between;">
+          <span>Retest Console</span>
+          <span id="retest-status-badge" class="badge badge-medium">RUNNING</span>
+        </div>
+        <div id="retest-terminal" class="terminal"></div>
+        <div id="retest-success-banner" style="display: none; margin-top: 16px;">
+          <button id="btn-open-retest-report" class="btn btn-primary btn-sm" onclick="openCurrentRetestReport()">View Verification Report</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. BENCHMARKS & EVALUATION TAB -->
+    <div id="tab-benchmarks" class="tab-pane">
+      <div class="header-bar">
+        <h1>Evaluation Benchmark Suite</h1>
+        <p>Ground-truth verification against 24 labelled test pages (12 faults + 12 controls).</p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-lbl">Overall Precision</div>
+          <div class="stat-val" style="color: #4ade80;">100.0%</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-lbl">Overall Recall</div>
+          <div class="stat-val" style="color: #60a5fa;">100.0%</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-lbl">Overall F1-Score</div>
+          <div class="stat-val" style="color: #c084fc;">100.0%</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-lbl">False Positives</div>
+          <div class="stat-val" style="color: #22c55e;">0</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Run Benchmark Suites</div>
+        <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 16px;">
+          Execute all ground-truth tests across Keyboard Traps, Focus Visibility, Skip Links, and Focus Order.
+        </p>
+        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+          <button id="btn-run-bench" class="btn btn-primary" onclick="runBenchmark()">
+            Run Full 24-Case Benchmark
+          </button>
+          <button id="btn-run-axe" class="btn btn-secondary" onclick="runAxeComparison()">
+            Run axe-core Tool Comparison
+          </button>
+        </div>
+
+        <div id="bench-terminal-card" style="display: none; margin-top: 20px;">
+          <div class="terminal" id="bench-terminal"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Research Accuracy Visualizations</div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+          <div>
+            <h4 style="font-size: 0.9rem; margin-bottom: 8px; color: var(--text-muted);">Evaluation Metrics (TP, TN, Precision, Recall, F1)</h4>
+            <div class="chart-container">
+              <img id="img-eval-chart" src="/reports/evaluation_metrics.png" alt="Evaluation Metrics" onerror="this.style.display='none'">
+            </div>
+          </div>
+          <div>
+            <h4 style="font-size: 0.9rem; margin-bottom: 8px; color: var(--text-muted);">Empirical Comparison vs. axe-core</h4>
+            <div class="chart-container">
+              <img id="img-axe-chart" src="/reports/tool_comparison.png" alt="Tool Comparison" onerror="this.style.display='none'">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Report Preview Modal -->
+  <div id="report-modal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <strong id="modal-title">VKAT Visual Accessibility Report</strong>
+        <div style="display: flex; gap: 12px; align-items: center;">
+          <a id="modal-open-tab" href="#" target="_blank" class="btn btn-secondary btn-sm" style="text-decoration: none;">Open in New Tab</a>
+          <button class="close-btn" onclick="closeModal()">&times;</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <iframe id="modal-iframe" src=""></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentReportUrl = null;
+    let currentRetestReportUrl = null;
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+
+      const targetPane = document.getElementById(`tab-${tabId}`);
+      if (targetPane) targetPane.classList.add('active');
+
+      const items = document.querySelectorAll('.nav-item');
+      if (tabId === 'scanner') items[0].classList.add('active');
+      if (tabId === 'history') { items[1].classList.add('active'); loadRunsHistory(); }
+      if (tabId === 'retest') { items[2].classList.add('active'); loadBaselineOptions(); }
+      if (tabId === 'benchmarks') items[3].classList.add('active');
+    }
+
+    function setPreset(url) {
+      document.getElementById('scan-url').value = url;
+    }
+
+    // Modal
+    function openModal(url, title = 'VKAT Visual Report') {
+      document.getElementById('modal-title').innerText = title;
+      document.getElementById('modal-iframe').src = url;
+      document.getElementById('modal-open-tab').href = url;
+      document.getElementById('report-modal').classList.add('active');
+    }
+    function closeModal() {
+      document.getElementById('report-modal').classList.remove('active');
+      document.getElementById('modal-iframe').src = '';
+    }
+
+    // 1. Scan execution
+    async function startScan() {
+      const url = document.getElementById('scan-url').value.trim();
+      const headed = document.getElementById('scan-headed').checked;
+      const steps = parseInt(document.getElementById('scan-steps').value, 10) || 35;
+      const btn = document.getElementById('btn-start-scan');
+
+      if (!url) {
+        alert("Please enter a URL to scan.");
+        return;
+      }
+
+      btn.disabled = true;
+      document.getElementById('scan-terminal-card').style.display = 'block';
+      document.getElementById('scan-success-banner').style.display = 'none';
+      document.getElementById('scan-status-badge').className = 'badge badge-medium';
+      document.getElementById('scan-status-badge').innerText = 'RUNNING';
+      const term = document.getElementById('scan-terminal');
+      term.innerText = 'Initializing scan session...';
+
+      try {
+        const resp = await fetch('/api/scan', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url, headed, steps })
+        });
+        const data = await resp.json();
+        pollTask(data.task_id, term, 'scan');
+      } catch (err) {
+        term.innerText += `\nError starting scan: ${err.message}`;
+        btn.disabled = false;
+      }
+    }
+
+    function openCurrentReport() {
+      if (currentReportUrl) openModal(currentReportUrl);
+    }
+
+    function openCurrentRetestReport() {
+      if (currentRetestReportUrl) openModal(currentRetestReportUrl);
+    }
+
+    // 2. Retest execution
+    async function startRetest() {
+      const baseline = document.getElementById('retest-baseline').value;
+      const url = document.getElementById('retest-url').value.trim();
+      const headed = document.getElementById('retest-headed').checked;
+      const btn = document.getElementById('btn-start-retest');
+
+      if (!baseline || !url) {
+        alert("Please select a baseline run and enter the modified URL.");
+        return;
+      }
+
+      btn.disabled = true;
+      document.getElementById('retest-terminal-card').style.display = 'block';
+      document.getElementById('retest-success-banner').style.display = 'none';
+      const term = document.getElementById('retest-terminal');
+      term.innerText = 'Starting retest verification...';
+
+      try {
+        const resp = await fetch('/api/retest', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ baseline, url, headed })
+        });
+        const data = await resp.json();
+        pollTask(data.task_id, term, 'retest');
+      } catch (err) {
+        term.innerText += `\nError starting retest: ${err.message}`;
+        btn.disabled = false;
+      }
+    }
+
+    // 3. Benchmarks
+    async function runBenchmark() {
+      const btn = document.getElementById('btn-run-bench');
+      btn.disabled = true;
+      const card = document.getElementById('bench-terminal-card');
+      card.style.display = 'block';
+      const term = document.getElementById('bench-terminal');
+      term.innerText = 'Starting 24-case benchmark suite...';
+
+      try {
+        const resp = await fetch('/api/benchmark', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        });
+        const data = await resp.json();
+        pollTask(data.task_id, term, 'benchmark');
+      } catch (err) {
+        term.innerText += `\nError: ${err.message}`;
+        btn.disabled = false;
+      }
+    }
+
+    async function runAxeComparison() {
+      const btn = document.getElementById('btn-run-axe');
+      btn.disabled = true;
+      const card = document.getElementById('bench-terminal-card');
+      card.style.display = 'block';
+      const term = document.getElementById('bench-terminal');
+      term.innerText = 'Starting comparative audit with axe-core...';
+
+      try {
+        const resp = await fetch('/api/compare_axe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        });
+        const data = await resp.json();
+        pollTask(data.task_id, term, 'axe');
+      } catch (err) {
+        term.innerText += `\nError: ${err.message}`;
+        btn.disabled = false;
+      }
+    }
+
+    // Task Polling
+    function pollTask(taskId, terminalElem, mode) {
+      const timer = setInterval(async () => {
+        try {
+          const resp = await fetch(`/api/task/${taskId}`);
+          if (!resp.ok) return;
+          const task = await resp.json();
+
+          terminalElem.innerText = task.logs.join('\n');
+          terminalElem.scrollTop = terminalElem.scrollHeight;
+
+          if (task.status === 'done' || task.status === 'error') {
+            clearInterval(timer);
+
+            if (mode === 'scan') {
+              document.getElementById('btn-start-scan').disabled = false;
+              if (task.status === 'done' && task.result) {
+                document.getElementById('scan-status-badge').className = 'badge badge-pass';
+                document.getElementById('scan-status-badge').innerText = 'COMPLETED';
+                currentReportUrl = `/reports/${task.result.report_file}`;
+                document.getElementById('scan-summary-text').innerText = 
+                  `Detected ${task.result.issues_count} issue(s) across ${task.result.steps_count} tab stops.`;
+                document.getElementById('scan-success-banner').style.display = 'block';
+              } else {
+                document.getElementById('scan-status-badge').className = 'badge badge-critical';
+                document.getElementById('scan-status-badge').innerText = 'FAILED';
+              }
+            } else if (mode === 'retest') {
+              document.getElementById('btn-start-retest').disabled = false;
+              if (task.status === 'done' && task.result) {
+                document.getElementById('retest-status-badge').className = 'badge badge-pass';
+                document.getElementById('retest-status-badge').innerText = 'COMPLETED';
+                currentRetestReportUrl = `/reports/${task.result.report_file}`;
+                document.getElementById('retest-success-banner').style.display = 'block';
+              } else {
+                document.getElementById('retest-status-badge').className = 'badge badge-critical';
+                document.getElementById('retest-status-badge').innerText = 'FAILED';
+              }
+            } else if (mode === 'benchmark' || mode === 'axe') {
+              document.getElementById('btn-run-bench').disabled = false;
+              document.getElementById('btn-run-axe').disabled = false;
+              // Reload chart images
+              document.getElementById('img-eval-chart').src = `/reports/evaluation_metrics.png?t=${Date.now()}`;
+              document.getElementById('img-eval-chart').style.display = 'block';
+              document.getElementById('img-axe-chart').src = `/reports/tool_comparison.png?t=${Date.now()}`;
+              document.getElementById('img-axe-chart').style.display = 'block';
+            }
+          }
+        } catch (e) {
+          console.error(e);
+        }
+      }, 700);
+    }
+
+    // 4. Load History Table
+    async function loadRunsHistory() {
+      const tbody = document.getElementById('runs-table-body');
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 30px;">Loading runs...</td></tr>';
+      try {
+        const resp = await fetch('/api/runs');
+        const data = await resp.json();
+        const runs = data.runs || [];
+
+        if (runs.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 30px;">No scan history yet.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = runs.map(r => {
+          const dateStr = r.timestamp ? new Date(r.timestamp).toLocaleString() : 'N/A';
+          let badges = '';
+          if (r.critical_count > 0) badges += `<span class="badge badge-critical">${r.critical_count} CRITICAL</span> `;
+          if (r.high_count > 0) badges += `<span class="badge badge-high">${r.high_count} HIGH</span> `;
+          if (r.medium_count > 0) badges += `<span class="badge badge-medium">${r.medium_count} MED</span> `;
+          if (r.review_count > 0) badges += `<span class="badge badge-review">${r.review_count} REV</span> `;
+          if (r.total_issues === 0) badges = '<span class="badge badge-pass">PASS (0 FAULTS)</span>';
+
+          if (r.retest_summary) {
+            badges += `<br><span style="font-size:0.75rem; color:#4ade80;">Fixes verified: ${r.retest_summary.fixed} fixed</span>`;
+          }
+
+          const reportBtn = r.report_url 
+            ? `<button class="btn btn-secondary btn-sm" onclick="openModal('${r.report_url}')">View Report</button>` 
+            : '<span style="color:var(--text-muted);">No Report</span>';
+
+          const retestBtn = `<button class="btn btn-secondary btn-sm" style="margin-left:6px;" onclick="selectAsBaseline('${r.id}', '${r.target_url}')">Retest</button>`;
+
+          return `
+            <tr>
+              <td style="font-size:0.8rem; color:var(--text-muted); white-space:nowrap;">${dateStr}</td>
+              <td style="max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${r.target_url}">${r.target_url}</td>
+              <td><span class="badge ${r.status === 'completed' ? 'badge-pass' : 'badge-critical'}">${r.status}</span></td>
+              <td>${badges}</td>
+              <td style="white-space:nowrap;">${reportBtn} ${retestBtn}</td>
+            </tr>
+          `;
+        }).join('');
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="5" style="color:#ef4444; padding:20px;">Failed to load runs: ${err.message}</td></tr>`;
+      }
+    }
+
+    async function loadBaselineOptions() {
+      const select = document.getElementById('retest-baseline');
+      try {
+        const resp = await fetch('/api/runs');
+        const data = await resp.json();
+        const runs = data.runs || [];
+        select.innerHTML = '<option value="">-- Choose a previous run --</option>' + 
+          runs.map(r => `<option value="${r.id}">[${new Date(r.timestamp).toLocaleTimeString()}] ${r.target_url} (${r.total_issues} issues)</option>`).join('');
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function selectAsBaseline(runId, url) {
+      switchTab('retest');
+      setTimeout(() => {
+        document.getElementById('retest-baseline').value = runId;
+        document.getElementById('retest-url').value = url;
+      }, 100);
+    }
+
+    // Initialize
+    loadRunsHistory();
+  </script>
+</body>
+</html>

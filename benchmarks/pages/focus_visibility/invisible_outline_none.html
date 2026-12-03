@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Benchmark: Invisible Focus Indicator (outline: none)</title>
+    <style>
+        body { font-family: sans-serif; padding: 2rem; max-width: 600px; margin: auto; }
+        .btn {
+            display: inline-block;
+            padding: 0.6rem 1.2rem;
+            background: #2b6cb0;
+            color: #ffffff;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            cursor: pointer;
+            text-decoration: none;
+            margin-right: 0.5rem;
+        }
+        /* Problematic CSS: stripped focus indicator without replacement */
+        .btn:focus, .btn:focus-visible {
+            outline: none !important;
+            box-shadow: none !important;
+        }
+        input {
+            padding: 0.5rem;
+            width: 100%;
+            margin-bottom: 1rem;
+            box-sizing: border-box;
+        }
+        input:focus {
+            outline: none !important;
+            border: 1px solid #ccc !important;
+        }
+    </style>
+</head>
+<body>
+    <h1>User Profile Settings</h1>
+    <p>This form strips all keyboard focus rings via <code>outline: none</code>.</p>
+
+    <label for="display-name">Display Name</label>
+    <input type="text" id="display-name" value="Alex Johnson">
+
+    <button type="button" class="btn" id="save-btn">Save Changes</button>
+    <a href="#cancel" class="btn" style="background: #718096;" id="cancel-link">Cancel</a>
+</body>
+</html>

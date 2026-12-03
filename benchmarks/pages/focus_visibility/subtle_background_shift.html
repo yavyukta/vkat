@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Benchmark: Subtle Background Focus (Borderline Case)</title>
+    <style>
+        body { font-family: sans-serif; padding: 2rem; max-width: 600px; margin: auto; }
+        .btn-subtle {
+            display: inline-block; padding: 0.7rem 1.5rem; background: #202020; color: #f0f0f0;
+            border: 1px solid #333333; border-radius: 4px; font-size: 1rem; cursor: pointer;
+        }
+        /* Borderline case: strips outline and only does a very faint background shift */
+        .btn-subtle:focus, .btn-subtle:focus-visible {
+            outline: none;
+            background: #282828;
+            box-shadow: none;
+        }
+    </style>
+</head>
+<body>
+    <h1>Audio Player Settings</h1>
+    <p>This button has a very subtle focus state that triggers "Needs Review".</p>
+    <button type="button" class="btn-subtle" id="play-btn">Play Track</button>
+</body>
+</html>

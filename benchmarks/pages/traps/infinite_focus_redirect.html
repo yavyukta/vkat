@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Benchmark: Infinite Blur Redirect (Keyboard Trap)</title>
+    <style>
+        body { font-family: sans-serif; padding: 2rem; max-width: 600px; margin: auto; }
+        input, button { padding: 0.5rem; width: 100%; margin-bottom: 1rem; box-sizing: border-box; }
+        .danger-box { border: 2px solid #e53e3e; background: #fff5f5; padding: 1.5rem; border-radius: 6px; }
+    </style>
+</head>
+<body>
+    <h1>Account Security Check</h1>
+    <p>This input field maliciously re-focuses itself on blur if invalid.</p>
+
+    <div class="danger-box">
+        <label for="lock-input">Mandatory Security Passcode</label>
+        <input type="text" id="lock-input" placeholder="Type PASS to proceed">
+        <small style="color: #c53030;">Focus is locked here via onblur event handler.</small>
+    </div>
+
+    <label for="next-field">Next Input</label>
+    <input type="text" id="next-field" placeholder="Cannot reach here with keyboard">
+
+    <button id="final-btn">Final Submit</button>
+
+    <script>
+        const lockInput = document.getElementById('lock-input');
+        // Aggressive validation lock trap: refocuses on blur
+        lockInput.addEventListener('blur', () => {
+            if (lockInput.value !== 'PASS') {
+                setTimeout(() => lockInput.focus(), 10);
+            }
+        });
+    </script>
+</body>
+</html>

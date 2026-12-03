@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Benchmark: Custom Modal Without Escape Handler (Keyboard Trap)</title>
+    <style>
+        body { font-family: sans-serif; padding: 2rem; max-width: 600px; margin: auto; }
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center;
+        }
+        .modal-box {
+            background: white; padding: 2rem; border-radius: 8px; width: 400px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        input, button { padding: 0.5rem; margin-top: 0.5rem; width: 100%; box-sizing: border-box; }
+    </style>
+</head>
+<body>
+    <h1>Application Dashboard</h1>
+    <p>Background content underneath the dialog.</p>
+    <button id="bg-btn">Background Action</button>
+
+    <!-- Custom overlay modal: traps focus in JS but ignores Escape key -->
+    <div class="modal-overlay" id="custom-modal">
+        <div class="modal-box">
+            <h2>Session Timeout Warning</h2>
+            <p>Your session will expire in 2 minutes.</p>
+            <button id="extend-btn">Extend Session</button>
+            <button id="logout-btn">Log Out Now</button>
+        </div>
+    </div>
+
+    <script>
+        const extendBtn = document.getElementById('extend-btn');
+        const logoutBtn = document.getElementById('logout-btn');
+
+        // Traps focus inside the modal but intentionally fails to provide an Escape key exit
+        logoutBtn.addEventListener('keydown', (e) => {
+            if (e.key === 'Tab' && !e.shiftKey) {
+                e.preventDefault();
+                extendBtn.focus();
+            }
+        });
+        extendBtn.addEventListener('keydown', (e) => {
+            if (e.key === 'Tab' && e.shiftKey) {
+                e.preventDefault();
+                logoutBtn.focus();
+            }
+        });
+    </script>
+</body>
+</html>

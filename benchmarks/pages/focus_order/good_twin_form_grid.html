@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Benchmark: Good Twin - Logical Step Wizard</title>
+    <style>
+        body { font-family: sans-serif; padding: 2rem; max-width: 600px; margin: auto; }
+        .step { margin-bottom: 1.5rem; border: 1px solid #e2e8f0; padding: 1rem; border-radius: 6px; }
+        button, input { padding: 0.5rem; width: 100%; box-sizing: border-box; }
+        label { font-weight: bold; display: block; margin-bottom: 0.5rem; }
+    </style>
+</head>
+<body>
+    <h1>Application Step Wizard</h1>
+
+    <div class="step">
+        <label for="step-1">Step 1: Account Setup</label>
+        <input type="text" id="step-1" placeholder="Username">
+    </div>
+
+    <div class="step">
+        <label for="step-2">Step 2: Shipping Details</label>
+        <input type="text" id="step-2" placeholder="Street Address">
+    </div>
+
+    <div class="step">
+        <label for="step-3">Step 3: Finish Order</label>
+        <button id="step-3">Complete Order</button>
+    </div>
+</body>
+</html>

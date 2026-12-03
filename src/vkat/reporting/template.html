@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VKAT Report - {{ run.id }}</title>
+    <style>
+        :root {
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --border: #e2e8f0;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --critical: #ef4444;
+            --warning: #f59e0b;
+            --success: #10b981;
+            --primary: #3b82f6;
+        }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 2rem; }
+        .container { max-width: 1100px; margin: 0 auto; }
+        header { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem 2rem; margin-bottom: 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        h1 { margin: 0 0 0.5rem 0; font-size: 1.6rem; color: #1e293b; }
+        .meta { color: var(--text-muted); font-size: 0.95rem; }
+        .grid-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+        .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem; }
+        .stat-val { font-size: 1.8rem; font-weight: bold; margin-top: 0.25rem; }
+        .issue-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 1.5rem; overflow: hidden; }
+        .issue-header { padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+        .badge { display: inline-block; padding: 0.25rem 0.6rem; border-radius: 9999px; font-size: 0.75rem; font-weight: bold; text-transform: uppercase; }
+        .badge-critical { background: #fee2e2; color: #b91c1c; }
+        .badge-warning { background: #fef3c7; color: #b45309; }
+        .badge-success { background: #d1fae5; color: #047857; }
+        .issue-body { padding: 1.5rem; }
+        .suggestion-box { background: #f1f5f9; border-left: 4px solid var(--primary); padding: 1rem; border-radius: 0 6px 6px 0; font-family: monospace; font-size: 0.9rem; margin-top: 1rem; }
+        .trace-table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
+        .trace-table th, .trace-table td { padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); text-align: left; font-size: 0.9rem; }
+        .trace-table th { background: #f8fafc; font-weight: 600; color: var(--text-muted); }
+        .screenshot-thumb { max-height: 60px; border-radius: 4px; border: 1px solid #cbd5e1; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>VKAT Keyboard Accessibility Report</h1>
+            <div class="meta">
+                <strong>Target:</strong> {{ run.target_url }} &bull;
+                <strong>Run ID:</strong> <code>{{ run.id }}</code> &bull;
+                <strong>Date:</strong> {{ run.created_at }}
+            </div>
+        </header>
+
+        <div class="grid-stats">
+            <div class="stat-card">
+                <div class="meta">Total Tab Stops</div>
+                <div class="stat-val">{{ run.total_steps }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="meta">Accessibility Issues</div>
+                <div class="stat-val" style="color: {% if issues %}var(--critical){% else %}var(--success){% endif %}">
+                    {{ issues|length }}
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="meta">Status</div>
+                <div class="stat-val" style="color: var(--primary);">{{ run.status|capitalize }}</div>
+            </div>
+        </div>
+
+        {% if retests %}
+        <h2>Retest Verification Results</h2>
+        <div class="issue-card" style="padding: 1.5rem;">
+            {% for r in retests %}
+            <div style="margin-bottom: 0.75rem; display: flex; align-items: center; gap: 1rem;">
+                <span class="badge {% if r.status == 'fixed' %}badge-success{% else %}badge-critical{% endif %}">{{ r.status }}</span>
+                <span>{{ r.explanation }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <h2>Detected Accessibility Findings</h2>
+        {% if not issues %}
+        <div class="issue-card" style="padding: 2rem; text-align: center; color: var(--success);">
+            <h3>Clean Run: No keyboard accessibility violations detected!</h3>
+        </div>
+        {% else %}
+        {% for issue in issues %}
+        <div class="issue-card">
+            <div class="issue-header">
+                <div>
+                    <strong>{{ issue.title }}</strong>
+                    <span style="color: var(--text-muted); font-size: 0.85rem; margin-left: 0.5rem;">Rule: {{ issue.rule_id }}</span>
+                </div>
+                <span class="badge badge-{{ issue.severity }}">{{ issue.severity }}</span>
+            </div>
+            <div class="issue-body">
+                <p>{{ issue.description }}</p>
+                <div><strong>Element:</strong> <code>{{ issue.element_summary }}</code></div>
+                
+                {% if issue.evidence.screenshot %}
+                <div style="margin-top: 1rem;">
+                    <strong>Evidence Screenshot:</strong><br>
+                    <img src="{{ issue.evidence.screenshot }}" style="max-width: 300px; margin-top: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+                </div>
+                {% endif %}
+
+                <div class="suggestion-box">
+                    <strong>Suggested Remediation:</strong><br>
+                    {{ issue.suggested_fix }}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        <h2>Keyboard Tab Sequence Trace</h2>
+        <table class="trace-table">
+            <thead>
+                <tr>
+                    <th>Step</th>
+                    <th>Action</th>
+                    <th>Element</th>
+                    <th>Accessible Name</th>
+                    <th>Bounding Box</th>
+                    <th>Screenshot</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in traces %}
+                <tr>
+                    <td>#{{ t.step_number }}</td>
+                    <td><kbd>{{ t.key_action }}</kbd></td>
+                    <td><code>{{ t.tag_name }}</code></td>
+                    <td>{{ t.accessible_name or '-' }}</td>
+                    <td>
+                        {% if t.bounding_box %}
+                        {{ t.bounding_box.width|round|int }} &times; {{ t.bounding_box.height|round|int }} px
+                        {% else %}
+                        -
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if t.crop_screenshot_path %}
+                        <img src="{{ t.crop_screenshot_path }}" class="screenshot-thumb">
+                        {% else %}
+                        -
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

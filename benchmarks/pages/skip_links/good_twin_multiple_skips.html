@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Benchmark: Good Twin - Multi-Target Skip Navigation</title>
+    <style>
+        body { font-family: sans-serif; margin: 0; padding: 0; }
+        .skip-link {
+            position: absolute; top: -50px; left: 10px; background: #2b6cb0;
+            color: white; padding: 8px 16px; font-weight: bold; text-decoration: none;
+        }
+        .skip-link:focus { top: 10px; }
+        header { background: #1a202c; color: white; padding: 1.5rem; }
+        nav a { color: #e2e8f0; margin-right: 1.5rem; }
+        main { padding: 2rem; }
+    </style>
+</head>
+<body>
+    <a href="#search-input" class="skip-link" id="skip-search">Skip to Search</a>
+    <a href="#content-area" class="skip-link" id="skip-main" style="left: 160px;">Skip to Main Content</a>
+
+    <header>
+        <h2>University Portal</h2>
+        <input type="search" id="search-input" placeholder="Search catalog..." tabindex="-1">
+        <nav style="margin-top: 1rem;">
+            <a href="#a1">News</a>
+            <a href="#a2">Events</a>
+            <a href="#a3">Faculty</a>
+            <a href="#a4">Alumni</a>
+        </nav>
+    </header>
+
+    <main id="content-area" tabindex="-1">
+        <h1>Welcome to Campus Portal</h1>
+        <button id="login-btn">Student Login</button>
+    </main>
+</body>
+</html>

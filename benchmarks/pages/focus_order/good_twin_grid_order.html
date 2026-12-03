@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Benchmark: Good Twin - Logical Natural Focus Order</title>
+    <style>
+        body { font-family: sans-serif; padding: 2rem; max-width: 700px; margin: auto; }
+        .row { display: flex; gap: 2rem; margin-bottom: 1.5rem; }
+        .col { flex: 1; }
+        label { display: block; margin-bottom: 0.5rem; font-weight: bold; }
+        input, select { width: 100%; padding: 0.5rem; box-sizing: border-box; }
+        .card { border: 1px solid #e2e8f0; padding: 1.5rem; border-radius: 8px; margin-bottom: 1rem; }
+    </style>
+</head>
+<body>
+    <h1>Checkout Form (Accessible Flow)</h1>
+    <p>Clean natural reading order without positive <code>tabindex</code> hacks.</p>
+
+    <div class="card">
+        <h3>Customer Details</h3>
+        <div class="row">
+            <div class="col">
+                <label for="first-name">First Name</label>
+                <input type="text" id="first-name">
+            </div>
+            <div class="col">
+                <label for="last-name">Last Name</label>
+                <input type="text" id="last-name">
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col">
+                <label for="billing-address">Billing Address</label>
+                <input type="text" id="billing-address">
+            </div>
+            <div class="col">
+                <label for="city">City</label>
+                <input type="text" id="city">
+            </div>
+        </div>
+    </div>
+</body>
+</html>

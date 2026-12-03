@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Benchmark: Broken Skip Link Target Anchor</title>
+    <style>
+        body { font-family: sans-serif; margin: 0; padding: 0; }
+        .skip-link {
+            position: absolute; top: 10px; left: 10px; background: #e53e3e;
+            color: white; padding: 8px 16px; font-weight: bold; text-decoration: none;
+        }
+        header { background: #1a202c; color: white; padding: 2rem; }
+        nav a { color: #e2e8f0; margin-right: 1.5rem; }
+        main { padding: 2rem; }
+    </style>
+</head>
+<body>
+    <!-- Broken skip link: references #content-area which does NOT exist in DOM -->
+    <a href="#content-area" class="skip-link" id="skip-link">Skip to Content</a>
+
+    <header>
+        <h2>Enterprise Analytics Platform</h2>
+        <nav>
+            <a href="#dash" id="nav-dash">Dashboard</a>
+            <a href="#reports" id="nav-rep">Reports</a>
+            <a href="#users" id="nav-usr">Users</a>
+            <a href="#audit" id="nav-aud">Audit</a>
+        </nav>
+    </header>
+
+    <!-- Notice the id is 'main-page' instead of 'content-area' -->
+    <main id="main-page">
+        <h1>Quarterly Sales Performance</h1>
+        <button id="export-btn">Export Spreadsheet</button>
+    </main>
+</body>
+</html>

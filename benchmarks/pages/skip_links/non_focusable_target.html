@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Benchmark: Non-Focusable Skip Link Target</title>
+    <style>
+        body { font-family: sans-serif; margin: 0; padding: 0; }
+        .skip-link {
+            position: absolute; top: 10px; left: 10px; background: #3182ce;
+            color: white; padding: 8px 16px; font-weight: bold; text-decoration: none;
+        }
+        header { background: #1a202c; color: white; padding: 1.5rem; }
+        nav a { color: #e2e8f0; margin-right: 1.5rem; }
+        main { padding: 2rem; }
+    </style>
+</head>
+<body>
+    <a href="#content-area" class="skip-link" id="skip-link">Skip to main content</a>
+
+    <header>
+        <h2>Digital Library</h2>
+        <nav>
+            <a href="#catalog" id="nav-cat">Catalog</a>
+            <a href="#journals" id="nav-jnl">Journals</a>
+            <a href="#archives" id="nav-arc">Archives</a>
+            <a href="#help" id="nav-hlp">Help</a>
+        </nav>
+    </header>
+
+    <!-- Fault: div has the correct id, but lacks tabindex="-1" so focus cannot land on it -->
+    <div id="content-area">
+        <h1>Research Publications</h1>
+        <p>List of open access academic papers.</p>
+        <button id="download-btn">Download PDF</button>
+    </div>
+</body>
+</html>

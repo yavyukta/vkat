@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Benchmark: Good Twin - Accessible Off-Canvas Drawer</title>
+    <style>
+        body { font-family: sans-serif; padding: 2rem; max-width: 600px; margin: auto; }
+        .drawer {
+            border: 2px solid #2b6cb0; padding: 1.5rem; border-radius: 8px; background: #ebf8ff;
+        }
+        button { padding: 0.5rem 1rem; margin: 0.5rem 0; }
+    </style>
+</head>
+<body>
+    <h1>User Settings Menu</h1>
+    <button id="open-drawer-btn">Open Settings Drawer</button>
+    <button id="main-action-btn">Main Page Action</button>
+
+    <dialog id="settings-drawer" role="dialog" aria-modal="true" aria-label="Settings Drawer" class="drawer">
+        <h3>Drawer Settings</h3>
+        <button id="opt1">Option 1: Dark Mode</button>
+        <button id="opt2">Option 2: Notifications</button>
+        <button id="close-drawer-btn">Close Drawer (or Esc)</button>
+    </dialog>
+
+    <script>
+        const drawer = document.getElementById('settings-drawer');
+        const openBtn = document.getElementById('open-drawer-btn');
+        const closeBtn = document.getElementById('close-drawer-btn');
+
+        openBtn.addEventListener('click', () => drawer.showModal());
+        closeBtn.addEventListener('click', () => drawer.close());
+    </script>
+</body>
+</html>

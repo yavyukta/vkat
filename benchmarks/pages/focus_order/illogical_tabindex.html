@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Benchmark: Illogical Focus Order (Positive Tabindex Hazard)</title>
+    <style>
+        body { font-family: sans-serif; padding: 2rem; max-width: 700px; margin: auto; }
+        .row { display: flex; gap: 2rem; margin-bottom: 1.5rem; }
+        .col { flex: 1; }
+        label { display: block; margin-bottom: 0.5rem; font-weight: bold; }
+        input, select { width: 100%; padding: 0.5rem; box-sizing: border-box; }
+        .card { border: 1px solid #e2e8f0; padding: 1.5rem; border-radius: 8px; margin-bottom: 1rem; }
+    </style>
+</head>
+<body>
+    <h1>Checkout Form</h1>
+    <p>Notice how positive <code>tabindex</code> forces erratic backwards focus jumps across columns.</p>
+
+    <div class="card">
+        <h3>Customer Details</h3>
+        <div class="row">
+            <div class="col">
+                <label for="first-name">First Name</label>
+                <!-- Problematic: First name has tabindex 2, while field below has tabindex 1 -->
+                <input type="text" id="first-name" tabindex="2">
+            </div>
+            <div class="col">
+                <label for="last-name">Last Name</label>
+                <input type="text" id="last-name" tabindex="4">
+            </div>
+        </div>
+
+        <div class="row" style="margin-top: 200px;">
+            <div class="col">
+                <label for="billing-address">Billing Address (Lower on Page)</label>
+                <!-- Problematic: Has tabindex 1, forcing focus to jump down here first, then 200px back up! -->
+                <input type="text" id="billing-address" tabindex="1">
+            </div>
+            <div class="col">
+                <label for="city">City</label>
+                <input type="text" id="city" tabindex="3">
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,275 @@
+{
+  "version": "1.2.0",
+  "benchmarks": [
+    {
+      "id": "TRAP-01",
+      "file": "pages/traps/trap_input_loop.html",
+      "category": "keyboard-trap",
+      "is_fault": true,
+      "expected_issues": [
+        {
+          "rule_id": "keyboard-trap",
+          "severity": "critical",
+          "target_selector": "#confirm-pin",
+          "description": "Infinite focus loop between #pin and #confirm-pin"
+        }
+      ],
+      "hard_negative_twin": "TRAP-01-GOOD"
+    },
+    {
+      "id": "TRAP-01-GOOD",
+      "file": "pages/traps/good_twin_modal.html",
+      "category": "keyboard-trap",
+      "is_fault": false,
+      "expected_issues": [],
+      "notes": "Legitimate focus containment in native accessible modal dialog"
+    },
+    {
+      "id": "TRAP-02",
+      "file": "pages/traps/trap_modal_no_esc.html",
+      "category": "keyboard-trap",
+      "is_fault": true,
+      "expected_issues": [
+        {
+          "rule_id": "keyboard-trap",
+          "severity": "critical",
+          "target_selector": "#logout-btn",
+          "description": "Custom dialog modal traps focus without providing Escape key exit"
+        }
+      ],
+      "hard_negative_twin": "TRAP-02-GOOD"
+    },
+    {
+      "id": "TRAP-02-GOOD",
+      "file": "pages/traps/good_twin_drawer.html",
+      "category": "keyboard-trap",
+      "is_fault": false,
+      "expected_issues": [],
+      "notes": "Accessible off-canvas drawer that traps focus while open and closes cleanly on Escape"
+    },
+    {
+      "id": "TRAP-03",
+      "file": "pages/traps/infinite_focus_redirect.html",
+      "category": "keyboard-trap",
+      "is_fault": true,
+      "expected_issues": [
+        {
+          "rule_id": "keyboard-trap",
+          "severity": "critical",
+          "target_selector": "#lock-input",
+          "description": "Infinite focus redirect on blur locking user onto element"
+        }
+      ],
+      "hard_negative_twin": "TRAP-03-GOOD"
+    },
+    {
+      "id": "TRAP-03-GOOD",
+      "file": "pages/traps/good_twin_tablist.html",
+      "category": "keyboard-trap",
+      "is_fault": false,
+      "expected_issues": [],
+      "notes": "Accessible ARIA tablist where Tab moves into tabpanel"
+    },
+    {
+      "id": "VIS-01",
+      "file": "pages/focus_visibility/invisible_outline_none.html",
+      "category": "focus-visibility",
+      "is_fault": true,
+      "expected_issues": [
+        {
+          "rule_id": "focus-visibility",
+          "severity": "high",
+          "target_selector": "#save-btn",
+          "description": "Button has outline: none with 0% visual pixel difference on focus"
+        }
+      ],
+      "hard_negative_twin": "VIS-01-GOOD"
+    },
+    {
+      "id": "VIS-01-GOOD",
+      "file": "pages/focus_visibility/good_twin_custom_ring.html",
+      "category": "focus-visibility",
+      "is_fault": false,
+      "expected_issues": [],
+      "notes": "Legitimate custom focus indicator via box-shadow and background shift"
+    },
+    {
+      "id": "VIS-02",
+      "file": "pages/focus_visibility/subtle_background_shift.html",
+      "category": "focus-visibility",
+      "is_fault": true,
+      "expected_issues": [
+        {
+          "rule_id": "focus-visibility",
+          "severity": "review",
+          "target_selector": "#play-btn",
+          "description": "Subtle color shift without standard outline triggers 'needs review'"
+        }
+      ],
+      "hard_negative_twin": "VIS-02-GOOD"
+    },
+    {
+      "id": "VIS-02-GOOD",
+      "file": "pages/focus_visibility/good_twin_animated_ring.html",
+      "category": "focus-visibility",
+      "is_fault": false,
+      "expected_issues": [],
+      "notes": "Animated pulsing keyframe focus ring with high pixel visual delta"
+    },
+    {
+      "id": "VIS-03",
+      "file": "pages/focus_visibility/transparent_outline.html",
+      "category": "focus-visibility",
+      "is_fault": true,
+      "expected_issues": [
+        {
+          "rule_id": "focus-visibility",
+          "severity": "high",
+          "target_selector": "#revoke-btn",
+          "description": "Deceptive transparent outline style with 0% visual change"
+        }
+      ],
+      "hard_negative_twin": "VIS-03-GOOD"
+    },
+    {
+      "id": "VIS-03-GOOD",
+      "file": "pages/focus_visibility/good_twin_high_contrast.html",
+      "category": "focus-visibility",
+      "is_fault": false,
+      "expected_issues": [],
+      "notes": "Accessible dual-ring high contrast outline and shadow"
+    },
+    {
+      "id": "SKIP-01",
+      "file": "pages/skip_links/missing_skip_link.html",
+      "category": "skip-link",
+      "is_fault": true,
+      "expected_issues": [
+        {
+          "rule_id": "skip-link",
+          "severity": "high",
+          "description": "Page has repetitive navigation header but lacks a skip-to-content link"
+        }
+      ],
+      "hard_negative_twin": "SKIP-01-GOOD"
+    },
+    {
+      "id": "SKIP-01-GOOD",
+      "file": "pages/skip_links/working_skip_link.html",
+      "category": "skip-link",
+      "is_fault": false,
+      "expected_issues": [],
+      "notes": "Valid accessible skip link pointing to #main-content with tabindex='-1'"
+    },
+    {
+      "id": "SKIP-02",
+      "file": "pages/skip_links/broken_target_anchor.html",
+      "category": "skip-link",
+      "is_fault": true,
+      "expected_issues": [
+        {
+          "rule_id": "skip-link",
+          "severity": "high",
+          "description": "Skip link points to non-existent anchor #content-area"
+        }
+      ],
+      "hard_negative_twin": "SKIP-02-GOOD"
+    },
+    {
+      "id": "SKIP-02-GOOD",
+      "file": "pages/skip_links/good_twin_hidden_skip.html",
+      "category": "skip-link",
+      "is_fault": false,
+      "expected_issues": [],
+      "notes": "Accessible off-screen skip link that reveals itself cleanly on keyboard focus"
+    },
+    {
+      "id": "SKIP-03",
+      "file": "pages/skip_links/non_focusable_target.html",
+      "category": "skip-link",
+      "is_fault": true,
+      "expected_issues": [
+        {
+          "rule_id": "skip-link",
+          "severity": "medium",
+          "description": "Skip link target lacks tabindex='-1', so focus does not shift"
+        }
+      ],
+      "hard_negative_twin": "SKIP-03-GOOD"
+    },
+    {
+      "id": "SKIP-03-GOOD",
+      "file": "pages/skip_links/good_twin_multiple_skips.html",
+      "category": "skip-link",
+      "is_fault": false,
+      "expected_issues": [],
+      "notes": "Multiple accessible skip links (Search & Main Content)"
+    },
+    {
+      "id": "ORDER-01",
+      "file": "pages/focus_order/illogical_tabindex.html",
+      "category": "focus-order",
+      "is_fault": true,
+      "expected_issues": [
+        {
+          "rule_id": "focus-order",
+          "severity": "medium",
+          "description": "Positive tabindex causing backward vertical jumps across visual rows"
+        }
+      ],
+      "hard_negative_twin": "ORDER-01-GOOD"
+    },
+    {
+      "id": "ORDER-01-GOOD",
+      "file": "pages/focus_order/good_twin_grid_order.html",
+      "category": "focus-order",
+      "is_fault": false,
+      "expected_issues": [],
+      "notes": "Clean top-to-bottom, left-to-right natural reading order"
+    },
+    {
+      "id": "ORDER-02",
+      "file": "pages/focus_order/flex_reverse_order.html",
+      "category": "focus-order",
+      "is_fault": true,
+      "expected_issues": [
+        {
+          "rule_id": "focus-order",
+          "severity": "medium",
+          "description": "Reversed layout causing upward vertical jump against visual flow"
+        }
+      ],
+      "hard_negative_twin": "ORDER-02-GOOD"
+    },
+    {
+      "id": "ORDER-02-GOOD",
+      "file": "pages/focus_order/good_twin_responsive_grid.html",
+      "category": "focus-order",
+      "is_fault": false,
+      "expected_issues": [],
+      "notes": "Responsive 2-column grid with natural row-first tab sequence"
+    },
+    {
+      "id": "ORDER-03",
+      "file": "pages/focus_order/absolute_positioned_swap.html",
+      "category": "focus-order",
+      "is_fault": true,
+      "expected_issues": [
+        {
+          "rule_id": "focus-order",
+          "severity": "medium",
+          "description": "Absolute positioning causing vertical upward jump of 290px"
+        }
+      ],
+      "hard_negative_twin": "ORDER-03-GOOD"
+    },
+    {
+      "id": "ORDER-03-GOOD",
+      "file": "pages/focus_order/good_twin_form_grid.html",
+      "category": "focus-order",
+      "is_fault": false,
+      "expected_issues": [],
+      "notes": "Natural 3-step wizard flow matching visual layout"
+    }
+  ]
+}

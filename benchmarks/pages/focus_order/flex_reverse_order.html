@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Benchmark: Illogical Focus Order via Reversed Layout</title>
+    <style>
+        body { font-family: sans-serif; padding: 2rem; max-width: 700px; margin: auto; }
+        .steps-container {
+            display: flex; flex-direction: column-reverse; gap: 1rem; margin-top: 1.5rem;
+        }
+        .step-card {
+            border: 2px solid #cbd5e0; padding: 1rem; border-radius: 6px;
+        }
+        input { padding: 0.5rem; width: 100%; box-sizing: border-box; }
+    </style>
+</head>
+<body>
+    <h1>Multi-Step Application Flow</h1>
+    <p>Using <code>column-reverse</code> reverses the visual order relative to the tab sequence.</p>
+
+    <!-- Problematic: DOM step 1 is rendered at the bottom, and step 3 is rendered at the top! -->
+    <div class="steps-container">
+        <!-- Rendered at visual Top, but DOM index 3 -->
+        <div class="step-card" style="margin-top: 250px;">
+            <label for="step3">Step 3: Confirmation</label>
+            <input type="text" id="step3" tabindex="1">
+        </div>
+        <!-- Rendered at visual Bottom, but DOM index 1 -->
+        <div class="step-card">
+            <label for="step1">Step 1: Contact Info</label>
+            <input type="text" id="step1" tabindex="2">
+        </div>
+    </div>
+</body>
+</html>

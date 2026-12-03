@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Benchmark: Good Twin - Accessible Custom Focus Ring</title>
+    <style>
+        body { font-family: sans-serif; padding: 2rem; max-width: 600px; margin: auto; }
+        .btn {
+            display: inline-block;
+            padding: 0.6rem 1.2rem;
+            background: #2b6cb0;
+            color: #ffffff;
+            border: 2px solid transparent;
+            border-radius: 6px;
+            font-size: 1rem;
+            cursor: pointer;
+            text-decoration: none;
+            margin-right: 0.5rem;
+            transition: all 0.15s ease-in-out;
+        }
+        /* Custom, highly visible focus ring using box-shadow (hard negative for raw outline checks) */
+        .btn:focus, .btn:focus-visible {
+            outline: none;
+            border-color: #3182ce;
+            box-shadow: 0 0 0 4px rgba(66, 153, 225, 0.6);
+            background: #2c5282;
+        }
+        input {
+            padding: 0.5rem;
+            width: 100%;
+            margin-bottom: 1rem;
+            box-sizing: border-box;
+            border: 1px solid #cbd5e0;
+            border-radius: 4px;
+        }
+        input:focus {
+            outline: none;
+            border-color: #3182ce;
+            box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <h1>User Profile Settings (Accessible)</h1>
+    <p>This form uses modern, highly visible <code>box-shadow</code> focus rings.</p>
+
+    <label for="display-name">Display Name</label>
+    <input type="text" id="display-name" value="Alex Johnson">
+
+    <button type="button" class="btn" id="save-btn">Save Changes</button>
+    <a href="#cancel" class="btn" style="background: #718096;" id="cancel-link">Cancel</a>
+</body>
+</html>
