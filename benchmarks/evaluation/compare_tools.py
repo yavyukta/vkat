@@ -61,7 +61,7 @@ async def compare_all_benchmarks() -> pd.DataFrame:
         is_fault = tc["is_fault"]
 
         abs_path = (Path("benchmarks") / rel_file).resolve()
-        file_url = f"file:///{abs_path.as_posix()}"
+        file_url = abs_path.as_uri()
 
         # 1. Run VKAT
         console.print(f"[cyan]Testing {tc_id}:[/cyan] {rel_file}")

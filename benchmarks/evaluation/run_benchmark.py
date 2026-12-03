@@ -37,7 +37,7 @@ async def run_all_benchmarks() -> pd.DataFrame:
         is_fault = tc["is_fault"]
 
         abs_path = (Path("benchmarks") / rel_file).resolve()
-        file_url = f"file:///{abs_path.as_posix()}"
+        file_url = abs_path.as_uri()
 
         console.print(f"[bold cyan]Running Benchmark [{tc_id}]:[/bold cyan] {rel_file}")
         run_id = await execute_scan(file_url, headless=True, max_steps=15)
