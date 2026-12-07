@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UniPortal — Student Course & Exam Registration</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-light: #2563eb;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --danger: #dc2626;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* BUG 1 (WCAG 2.4.7): Focus indicator deliberately stripped on links & inputs */
+    a:focus, button:focus, input:focus, select:focus {
+      outline: none !important;
+      box-shadow: none !important;
+    }
+
+    /* Header & Navigation */
+    header {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 0 2rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+    .nav-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+    }
+    .logo {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #ffffff;
+      text-decoration: none;
+      letter-spacing: -0.02em;
+    }
+    nav {
+      display: flex;
+      gap: 1.5rem;
+    }
+    nav a {
+      color: #dbeafe;
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: 6px;
+    }
+    nav a:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+    }
+
+    /* Hero Banner */
+    .hero {
+      background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
+      color: #ffffff;
+      padding: 2.5rem 2rem;
+      text-align: center;
+    }
+    .hero h1 {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+    }
+    .hero p {
+      color: #bfdbfe;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    /* Main Content Container */
+    main {
+      max-width: 780px;
+      margin: -1.5rem auto 3rem auto;
+      padding: 0 1.25rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2rem;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+    .card h2 {
+      font-size: 1.35rem;
+      margin-bottom: 0.4rem;
+      color: var(--primary);
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    .form-group {
+      margin-bottom: 1.15rem;
+    }
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+      color: #1e293b;
+    }
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    select {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #ffffff;
+    }
+
+    /* Security Verification Card (Contains Buggy JS Trap) */
+    .security-box {
+      grid-column: 1 / -1;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid var(--primary-light);
+      border-radius: 8px;
+      padding: 1.25rem;
+      margin: 0.5rem 0 1.25rem 0;
+    }
+    .security-box h3 {
+      font-size: 1rem;
+      margin-bottom: 0.25rem;
+      color: #0f172a;
+    }
+    .security-box p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+    .pin-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .checkbox-row {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 1.25rem;
+    }
+    .checkbox-row label {
+      margin: 0;
+      font-weight: 500;
+    }
+
+    .btn-submit {
+      grid-column: 1 / -1;
+      background: var(--primary-light);
+      color: #ffffff;
+      border: none;
+      padding: 0.85rem 1.5rem;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      width: 100%;
+    }
+    .btn-submit:hover {
+      background: #1d4ed8;
+    }
+
+    .status-msg {
+      display: none;
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+      font-weight: 500;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border);
+      background: #ffffff;
+    }
+    footer a {
+      color: var(--primary-light);
+      text-decoration: none;
+      margin: 0 0.75rem;
+    }
+  </style>
+</head>
+<body>
+  <!-- BUG 2 (WCAG 2.4.1): Missing Skip-to-Content link before repetitive header navigation -->
+  <header>
+    <div class="nav-inner">
+      <a href="#top" class="logo" id="brand-logo">UniPortal Academic</a>
+      <nav aria-label="Main Navigation">
+        <a href="#dashboard" id="nav-home">Home</a>
+        <a href="#courses" id="nav-courses">Courses</a>
+        <a href="#timetable" id="nav-timetable">Exam Timetable</a>
+        <a href="#help" id="nav-help">Help Desk</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>Semester Course &amp; Exam Registration</h1>
+    <p>Complete your academic verification and submit your semester course registration form online.</p>
+  </section>
+
+  <main id="main-content">
+    <div class="card">
+      <h2>Student Registration Form</h2>
+      <p class="subtitle">All fields below are required to confirm your examination seat.</p>
+
+      <form id="registration-form" onsubmit="handleSubmit(event)">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="student-name">Full Name</label>
+            <input type="text" id="student-name" placeholder="e.g. Jitendra Yadav" required />
+          </div>
+
+          <div class="form-group">
+            <label for="roll-no">Enrollment / Roll Number</label>
+            <input type="text" id="roll-no" placeholder="e.g. CSM25049" required />
+          </div>
+
+          <!-- BUG 3 (WCAG 2.1.2): Accidental JavaScript Keyboard Trap inside Security Verification -->
+          <div class="security-box">
+            <h3>Two-Factor Exam Hall Verification</h3>
+            <p>Enter a 4-digit security PIN for admit card download verification.</p>
+            <div class="pin-row">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="pin">Security PIN (4 digits)</label>
+                <input type="password" id="pin" maxlength="4" placeholder="••••" />
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="confirm-pin">Confirm PIN</label>
+                <input type="password" id="confirm-pin" maxlength="4" placeholder="••••" />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="department">Department</label>
+            <select id="department">
+              <option value="cse">Computer Science &amp; Engineering</option>
+              <option value="ece">Electronics &amp; Communication</option>
+              <option value="math">Mathematical Sciences</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="email">University Email</label>
+            <input type="email" id="email" placeholder="student@tezu.ernet.in" required />
+          </div>
+
+          <div class="checkbox-row">
+            <input type="checkbox" id="agree-terms" required />
+            <label for="agree-terms">I verify that the details submitted above are accurate.</label>
+          </div>
+
+          <button type="submit" id="submit-btn" class="btn-submit">Submit Course Registration</button>
+        </div>
+      </form>
+
+      <div id="success-banner" class="status-msg">
+        Registration submitted successfully! Your exam hall ticket is ready.
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <span>&copy; 2026 UniPortal Academic Services</span>
+    <a href="#privacy" id="footer-privacy">Privacy Policy</a>
+    <a href="#accessibility" id="footer-a11y">Accessibility Statement</a>
+  </footer>
+
+  <script>
+    const pinInput = document.getElementById('pin');
+    const confirmPinInput = document.getElementById('confirm-pin');
+
+    // Faulty custom validation script: traps keyboard focus between #pin and #confirm-pin
+    confirmPinInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Tab' && !e.shiftKey) {
+        e.preventDefault();
+        pinInput.focus();
+      }
+    });
+
+    pinInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Tab' && e.shiftKey) {
+        e.preventDefault();
+        confirmPinInput.focus();
+      }
+    });
+
+    function handleSubmit(e) {
+      e.preventDefault();
+      document.getElementById('success-banner').style.display = 'block';
+    }
+  </script>
+</body>
+</html>
