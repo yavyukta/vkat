@@ -309,13 +309,19 @@ class VKATRequestHandler(BaseHTTPRequestHandler):
             for r in runs:
                 issues = repo.get_issues(r.id)
                 retests = repo.get_retest_results(r.id)
+                baseline_id = None
+                if isinstance(r.metadata, dict) and r.metadata.get("baseline_run_id"):
+                    baseline_id = r.metadata.get("baseline_run_id")
+                elif retests:
+                    baseline_id = retests[0].baseline_run_id
                 res.append({
                     "id": r.id,
                     "target_url": r.target_url,
                     "timestamp": r.created_at or "",
                     "browser": r.browser,
                     "status": r.status,
-                    "baseline_run_id": r.metadata.get("baseline_run_id") if isinstance(r.metadata, dict) else None,
+                    "total_steps": r.total_steps,
+                    "baseline_run_id": baseline_id,
                     "total_issues": len(issues),
                     "critical_count": sum(1 for i in issues if str(i.severity).upper() == "CRITICAL"),
                     "high_count": sum(1 for i in issues if str(i.severity).upper() == "HIGH"),
@@ -329,6 +335,94 @@ class VKATRequestHandler(BaseHTTPRequestHandler):
                     "report_url": f"/reports/report_{r.id}.html" if (REPORTS_DIR / f"report_{r.id}.html").exists() else None,
                 })
             self._send_json({"runs": res})
+            return
+
+        # 3b. API: Side-by-Side Compare Two Runs (Before vs After)
+        if path == "/api/compare":
+            before_id = query.get("before", [""])[0]
+            after_id = query.get("after", [""])[0]
+            if not before_id or not after_id:
+                self._send_json({"error": "Both 'before' and 'after' run IDs are required."}, HTTPStatus.BAD_REQUEST)
+                return
+
+            repo = StorageRepository()
+            before_run = repo.get_run(before_id)
+            after_run = repo.get_run(after_id)
+            if not before_run or not after_run:
+                self.send_error(HTTPStatus.NOT_FOUND, "One or both runs not found.")
+                return
+
+            def norm_issue(issue_obj):
+                d = issue_obj.model_dump()
+                shot = (d.get("evidence") or {}).get("screenshot")
+                if shot:
+                    clean = str(shot).replace("\\", "/")
+                    if clean.startswith("reports/"):
+                        clean = clean[len("reports/"):]
+                    d["screenshot_url"] = f"/reports/{clean}"
+                else:
+                    d["screenshot_url"] = None
+                return d
+
+            before_issues = [norm_issue(i) for i in repo.get_issues(before_id)]
+            after_issues = [norm_issue(i) for i in repo.get_issues(after_id)]
+            stored_retests = [
+                r.model_dump()
+                for r in repo.get_retest_results(after_id)
+                if r.baseline_run_id == before_id
+            ]
+
+            if not stored_retests and (before_issues or after_issues):
+                from vkat.core.fingerprint import similarity_score
+                matched_after = set()
+                for b in before_issues:
+                    found = None
+                    for a in after_issues:
+                        if b["rule_id"] == a["rule_id"] and similarity_score(b["element_fingerprint"], a["element_fingerprint"]) >= 0.8:
+                            found = a
+                            break
+                    if found:
+                        matched_after.add(found["id"])
+                        stored_retests.append({
+                            "rule_id": b["rule_id"],
+                            "element_fingerprint": b["element_fingerprint"],
+                            "status": "still_present",
+                            "explanation": f"Fault '{b['rule_id']}' is still present on {b['element_summary']}.",
+                        })
+                    else:
+                        stored_retests.append({
+                            "rule_id": b["rule_id"],
+                            "element_fingerprint": b["element_fingerprint"],
+                            "status": "fixed",
+                            "explanation": f"Fault '{b['rule_id']}' on {b['element_summary']} has been resolved.",
+                        })
+                for a in after_issues:
+                    if a["id"] not in matched_after:
+                        stored_retests.append({
+                            "rule_id": a["rule_id"],
+                            "element_fingerprint": a["element_fingerprint"],
+                            "status": "new",
+                            "explanation": f"New issue '{a['rule_id']}' detected on {a['element_summary']}.",
+                        })
+
+            self._send_json({
+                "before": {
+                    "run": before_run.model_dump(),
+                    "issues": before_issues,
+                    "report_url": f"/reports/report_{before_id}.html" if (REPORTS_DIR / f"report_{before_id}.html").exists() else None,
+                },
+                "after": {
+                    "run": after_run.model_dump(),
+                    "issues": after_issues,
+                    "report_url": f"/reports/report_{after_id}.html" if (REPORTS_DIR / f"report_{after_id}.html").exists() else None,
+                },
+                "retest_results": stored_retests,
+                "summary": {
+                    "fixed": sum(1 for r in stored_retests if str(r.get("status", "")).lower() == "fixed"),
+                    "still_present": sum(1 for r in stored_retests if str(r.get("status", "")).lower() == "still_present"),
+                    "new": sum(1 for r in stored_retests if str(r.get("status", "")).lower() == "new"),
+                },
+            })
             return
 
         # 4. API: Run Details
