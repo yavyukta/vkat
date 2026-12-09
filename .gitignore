@@ -21,6 +21,14 @@ reports/report_*.html
 reports/artifacts/
 vkat_export.csv
 
+# Keep final academic report files local only (excluded from public GitHub)
+PROJECT_REPORT.md
+PROJECT_REPORT.docx
+MCA_PROJECT_REPORT.docx
+reports/PROJECT_REPORT.html
+VKAT_Project_Report_*.docx
+~$*.docx
+
 # OS / Editor files
 .DS_Store
 Thumbs.db
