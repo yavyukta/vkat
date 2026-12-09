@@ -463,6 +463,52 @@ class VKATRequestHandler(BaseHTTPRequestHandler):
             })
             return
 
+        # 7. API: Workspace Config & Local Presets
+        if path == "/api/config":
+            presets = [
+                {
+                    "id": "demo-buggy",
+                    "label": "demo/1_buggy_site",
+                    "tag": "BUGGY",
+                    "url": (PROJECT_ROOT / "demo_website" / "1_buggy_site" / "index.html").resolve().as_uri(),
+                },
+                {
+                    "id": "demo-fixed",
+                    "label": "demo/2_fixed_site",
+                    "tag": "FIXED",
+                    "url": (PROJECT_ROOT / "demo_website" / "2_fixed_site" / "index.html").resolve().as_uri(),
+                },
+                {
+                    "id": "samarth",
+                    "label": "tezu.samarth.edu.in",
+                    "tag": "LIVE",
+                    "url": "https://tezu.samarth.edu.in/index.php/site/login",
+                },
+                {
+                    "id": "bench-trap",
+                    "label": "bench/trap_input_loop",
+                    "tag": "2.1.2",
+                    "url": (PROJECT_ROOT / "benchmarks" / "pages" / "traps" / "trap_input_loop.html").resolve().as_uri(),
+                },
+                {
+                    "id": "bench-vis",
+                    "label": "bench/invisible_outline",
+                    "tag": "2.4.7",
+                    "url": (PROJECT_ROOT / "benchmarks" / "pages" / "focus_visibility" / "invisible_outline_none.html").resolve().as_uri(),
+                },
+                {
+                    "id": "bench-skip",
+                    "label": "bench/missing_skip_link",
+                    "tag": "2.4.1",
+                    "url": (PROJECT_ROOT / "benchmarks" / "pages" / "skip_links" / "missing_skip_link.html").resolve().as_uri(),
+                },
+            ]
+            self._send_json({
+                "project_root": str(PROJECT_ROOT),
+                "presets": presets,
+            })
+            return
+
         self.send_error(HTTPStatus.NOT_FOUND, "Endpoint not found.")
 
     def do_POST(self):

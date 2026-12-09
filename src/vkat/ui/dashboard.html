@@ -6,57 +6,101 @@
   <title>VKAT — Verifiable Keyboard-Accessibility Testing</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-canvas: #f8fafc;
+      --bg-app: #fafafa;
+      --bg-rail: #f4f4f5;
       --bg-surface: #ffffff;
-      --bg-subtle: #f1f5f9;
-      --border: #e2e8f0;
-      --border-strong: #cbd5e1;
-      --text-main: #0f172a;
-      --text-secondary: #334155;
-      --text-muted: #64748b;
-      --accent: #1d4ed8;
-      --accent-hover: #1e40af;
-      --accent-soft: #eff6ff;
-      --emerald: #059669;
-      --emerald-soft: #ecfdf5;
-      --emerald-border: #a7f3d0;
+      --bg-muted: #f4f4f5;
+      --bg-hover: #f4f4f5;
+      --border: #e4e4e7;
+      --border-strong: #d4d4d8;
+      --ink: #18181b;
+      --ink-secondary: #3f3f46;
+      --ink-muted: #71717a;
+      --ink-faint: #a1a1aa;
+      --focus-ring: #2563eb;
+      --accent-blue: #2563eb;
+      --accent-blue-bg: #eff6ff;
+      --accent-blue-border: #bfdbfe;
+      --green: #059669;
+      --green-ink: #065f46;
+      --green-bg: #ecfdf5;
+      --green-border: #a7f3d0;
       --red: #dc2626;
-      --red-soft: #fef2f2;
+      --red-ink: #991b1b;
+      --red-bg: #fef2f2;
       --red-border: #fecaca;
       --amber: #d97706;
-      --amber-soft: #fffbeb;
+      --amber-ink: #92400e;
+      --amber-bg: #fffbeb;
       --amber-border: #fde68a;
-      --purple: #7c3aed;
-      --purple-soft: #f5f3ff;
-      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
-      --radius: 12px;
+      --purple: #6d28d9;
+      --purple-bg: #f5f3ff;
+      --purple-border: #ddd6fe;
+      --term-bg: #09090b;
+      --term-bar: #18181b;
+      --term-border: #27272a;
+      --radius: 6px;
+      --radius-sm: 4px;
+      --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 14px;
+      -webkit-font-smoothing: antialiased;
+    }
 
     body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: var(--bg-canvas);
-      color: var(--text-main);
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      color: var(--ink);
       display: grid;
-      grid-template-columns: 272px minmax(0, 1fr);
+      grid-template-columns: 236px minmax(0, 1fr);
       min-block-size: 100dvb;
-      line-height: 1.5;
+      line-height: 1.45;
     }
 
-    /* High-contrast accessible focus ring */
     :where(a, button, input, select, summary):focus-visible {
-      outline: 3px solid var(--accent);
+      outline: 2px solid var(--focus-ring);
       outline-offset: 2px;
     }
 
-    /* Sidebar Navigation */
-    .sidebar {
-      background-color: var(--bg-surface);
+    .skip-link {
+      position: absolute;
+      inset-block-start: -48px;
+      inset-inline-start: 12px;
+      z-index: 100;
+      background: var(--ink);
+      color: #ffffff;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .skip-link:focus {
+      inset-block-start: 12px;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Left Navigation Rail */
+    .rail {
+      background-color: var(--bg-rail);
       border-inline-end: 1px solid var(--border);
       display: flex;
       flex-direction: column;
@@ -66,505 +110,639 @@
       z-index: 10;
     }
 
-    .brand {
-      padding: 22px 20px;
+    .rail-header {
+      padding: 16px 16px 14px;
       border-block-end: 1px solid var(--border);
     }
-    .brand-title {
-      font-size: 1.25rem;
-      font-weight: 700;
-      letter-spacing: -0.025em;
+
+    .brand-row {
       display: flex;
       align-items: center;
-      gap: 10px;
-      color: var(--text-main);
+      justify-content: space-between;
+      gap: 8px;
     }
-    .brand-mark {
-      inline-size: 30px;
-      block-size: 30px;
-      border-radius: 8px;
-      background: linear-gradient(135deg, #1d4ed8, #2563eb);
-      color: #ffffff;
-      display: inline-grid;
-      place-items: center;
-      font-size: 0.9rem;
-      font-weight: 800;
+
+    .brand-id {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+      color: var(--ink);
     }
-    .version-pill {
-      font-size: 0.7rem;
-      font-weight: 600;
-      background: var(--accent-soft);
-      border: 1px solid #bfdbfe;
-      padding: 2px 8px;
-      border-radius: 999px;
-      color: var(--accent);
+
+    .brand-icon {
+      inline-size: 22px;
+      block-size: 22px;
+      color: var(--ink);
+      flex-shrink: 0;
     }
-    .brand-sub {
-      font-size: 0.78rem;
-      color: var(--text-muted);
+
+    .version-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 1px 6px;
+    }
+
+    .brand-desc {
       margin-top: 6px;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      line-height: 1.35;
+    }
+
+    .rail-nav {
+      padding: 12px 10px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .nav-group-label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      padding: 8px 8px 6px;
     }
 
     .nav-list {
       list-style: none;
-      padding: 16px 12px;
-      flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 2px;
+      margin-block-end: 12px;
     }
+
     .nav-btn {
       inline-size: 100%;
-      min-block-size: 42px;
+      block-size: 34px;
       display: flex;
       align-items: center;
-      gap: 11px;
-      padding: 10px 14px;
-      border-radius: 9px;
+      gap: 9px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
       border: 1px solid transparent;
       background: transparent;
-      color: var(--text-secondary);
+      color: var(--ink-secondary);
       font-family: inherit;
       font-size: 0.9rem;
       font-weight: 500;
       text-align: left;
       cursor: pointer;
-      transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+      position: relative;
+      transition: background-color 0.1s, color 0.1s;
     }
+
     .nav-btn:hover {
-      background-color: var(--bg-subtle);
-      color: var(--text-main);
+      background-color: rgba(24, 24, 27, 0.045);
+      color: var(--ink);
     }
+
     .nav-btn[aria-current="page"] {
-      background-color: var(--accent-soft);
-      border-color: #bfdbfe;
-      color: var(--accent);
+      background-color: var(--bg-surface);
+      border-color: var(--border-strong);
+      color: var(--ink);
       font-weight: 600;
     }
+
+    .nav-btn[aria-current="page"]::before {
+      content: '';
+      position: absolute;
+      inset-inline-start: -1px;
+      inset-block-start: 6px;
+      inset-block-end: 6px;
+      inline-size: 3px;
+      background: var(--ink);
+      border-radius: 0 2px 2px 0;
+    }
+
     .nav-btn svg {
-      inline-size: 18px;
-      block-size: 18px;
+      inline-size: 15px;
+      block-size: 15px;
       flex-shrink: 0;
       fill: none;
       stroke: currentColor;
-      stroke-width: 2;
+      stroke-width: 1.85;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      color: var(--ink-muted);
     }
 
-    .sidebar-footer {
-      padding: 16px 20px;
+    .nav-btn[aria-current="page"] svg {
+      color: var(--ink);
+    }
+
+    .rail-footer {
+      padding: 12px 14px;
       border-block-start: 1px solid var(--border);
-      background: var(--bg-subtle);
       font-size: 0.76rem;
-      color: var(--text-secondary);
-      line-height: 1.55;
-    }
-    .status-dot {
-      display: inline-block;
-      inline-size: 8px;
-      block-size: 8px;
-      border-radius: 50%;
-      background: var(--emerald);
-      margin-inline-end: 6px;
-    }
-
-    /* Main Content */
-    .main-content {
-      padding: 28px 36px;
-      max-inline-size: 1320px;
-      inline-size: 100%;
-      min-inline-size: 0;
-    }
-
-    .view-panel[hidden] { display: none; }
-
-    .header-bar {
+      color: var(--ink-muted);
       display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 16px;
-      margin-block-end: 24px;
-    }
-    .header-bar h1 {
-      font-size: 1.65rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--text-main);
-    }
-    .header-bar p {
-      color: var(--text-muted);
-      margin-top: 4px;
-      font-size: 0.94rem;
+      flex-direction: column;
+      gap: 4px;
     }
 
-    /* Cards */
-    .card {
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 22px 24px;
-      margin-block-end: 20px;
-      box-shadow: var(--shadow-sm);
+    .engine-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--ink-secondary);
+      font-weight: 500;
     }
-    .card-header {
+
+    .status-dot {
+      inline-size: 7px;
+      block-size: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      flex-shrink: 0;
+    }
+
+    .workspace-path {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      min-inline-size: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .view-panel[hidden] {
+      display: none;
+    }
+
+    .view-header {
+      background: var(--bg-surface);
+      border-block-end: 1px solid var(--border);
+      padding: 16px 28px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
+    }
+
+    .view-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .view-header h1 {
+      font-size: 1.28rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    .view-subtitle {
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .view-body {
+      padding: 20px 28px 32px;
+      max-inline-size: 1360px;
+      inline-size: 100%;
+    }
+
+    /* Structural Panels */
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
       margin-block-end: 16px;
     }
-    .card-title {
-      font-size: 1.05rem;
-      font-weight: 600;
-      color: var(--text-main);
-    }
 
-    /* Forms */
-    .form-group { margin-block-end: 18px; }
-    .form-label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-      margin-block-end: 6px;
-    }
-    .form-control {
-      inline-size: 100%;
-      min-block-size: 42px;
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border-strong);
-      border-radius: 8px;
-      padding: 9px 13px;
-      color: var(--text-main);
-      font-size: 0.94rem;
-      font-family: inherit;
-      transition: border-color 0.15s, box-shadow 0.15s;
-    }
-    .form-control:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
-    }
-
-    .preset-chips {
+    .panel-header {
+      padding: 11px 16px;
+      border-block-end: 1px solid var(--border);
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .chip {
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      color: var(--text-secondary);
-      padding: 6px 12px;
-      min-block-size: 30px;
-      border-radius: 999px;
-      font-family: inherit;
-      font-size: 0.78rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .chip:hover {
-      background: var(--accent-soft);
-      color: var(--accent);
-      border-color: #93c5fd;
-    }
-    .chip.chip-highlight {
-      background: #fef3c7;
-      border-color: #fcd34d;
-      color: #92400e;
-    }
-    .chip.chip-highlight-green {
-      background: var(--emerald-soft);
-      border-color: var(--emerald-border);
-      color: #065f46;
-    }
-
-    .form-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 20px;
-      align-items: center;
-      margin-block-end: 20px;
-    }
-
-    .toggle-wrapper {
-      display: inline-flex;
+      justify-content: space-between;
       align-items: center;
       gap: 10px;
+    }
+
+    .panel-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .panel-body {
+      padding: 16px;
+    }
+
+    /* Command / Target Bar */
+    .command-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      margin-block-end: 16px;
+      overflow: hidden;
+    }
+
+    .command-input-row {
+      display: flex;
+      align-items: stretch;
+      gap: 0;
+    }
+
+    .command-prefix {
+      display: inline-flex;
+      align-items: center;
+      padding: 0 12px;
+      background: var(--bg-muted);
+      border-inline-end: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      letter-spacing: 0.03em;
+      user-select: none;
+    }
+
+    .command-url-input {
+      flex: 1;
+      min-inline-size: 0;
+      block-size: 42px;
+      border: none;
+      padding: 0 12px;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      color: var(--ink);
+      background: var(--bg-surface);
+    }
+
+    .command-url-input:focus {
+      outline: none;
+      background: #ffffff;
+    }
+
+    .command-steps-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 12px;
+      border-inline-start: 1px solid var(--border);
+      background: var(--bg-surface);
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .command-steps-input {
+      inline-size: 56px;
+      block-size: 28px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0 6px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--ink);
+      text-align: center;
+      background: var(--bg-app);
+    }
+
+    .command-submit-wrap {
+      display: flex;
+      align-items: center;
+      padding: 4px 6px;
+      border-inline-start: 1px solid var(--border);
+      background: var(--bg-surface);
+    }
+
+    .command-subbar {
+      background: var(--bg-muted);
+      border-block-start: 1px solid var(--border);
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .preset-lbl {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      margin-inline-end: 2px;
+    }
+
+    .preset-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      block-size: 26px;
+      padding: 0 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-secondary);
       cursor: pointer;
-      font-size: 0.9rem;
+      transition: border-color 0.1s, background-color 0.1s, color 0.1s;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+
+    .preset-btn.active {
+      border-color: var(--ink);
+      background: var(--ink);
+      color: #ffffff;
+    }
+
+    .preset-btn.active .preset-tag {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+    }
+
+    .preset-tag {
+      font-size: 0.65rem;
+      font-weight: 600;
+      padding: 1px 4px;
+      border-radius: 2px;
+      background: var(--bg-muted);
+      color: var(--ink-muted);
+    }
+
+    .preset-tag.tag-buggy {
+      background: var(--red-bg);
+      color: var(--red-ink);
+    }
+
+    .preset-tag.tag-fixed {
+      background: var(--green-bg);
+      color: var(--green-ink);
+    }
+
+    /* Controls & Forms */
+    .form-group {
+      margin-block-end: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-block-end: 5px;
+    }
+
+    .form-control {
+      inline-size: 100%;
+      block-size: 36px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0 10px;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.88rem;
+    }
+
+    .form-control.mono {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+    }
+
+    .form-control:focus {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: -1px;
+      border-color: var(--focus-ring);
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.84rem;
       font-weight: 500;
-      color: var(--text-secondary);
-      min-block-size: 32px;
-    }
-    .toggle-input {
-      inline-size: 42px;
-      block-size: 24px;
-      appearance: none;
-      background-color: var(--border-strong);
-      border-radius: 12px;
-      position: relative;
+      color: var(--ink-secondary);
       cursor: pointer;
-      transition: background-color 0.2s;
+      user-select: none;
     }
-    .toggle-input:checked { background-color: var(--accent); }
-    .toggle-input::before {
-      content: '';
-      position: absolute;
-      inline-size: 18px;
-      block-size: 18px;
-      border-radius: 50%;
-      top: 3px;
-      left: 3px;
-      background-color: #ffffff;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
-      transition: transform 0.2s;
+
+    .checkbox-label input[type="checkbox"] {
+      inline-size: 15px;
+      block-size: 15px;
+      accent-color: var(--ink);
+      cursor: pointer;
     }
-    .toggle-input:checked::before { transform: translateX(18px); }
 
     /* Buttons */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      min-block-size: 40px;
-      padding: 9px 18px;
-      border-radius: 8px;
+      gap: 6px;
+      block-size: 34px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
       font-family: inherit;
-      font-size: 0.9rem;
+      font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
       border: 1px solid transparent;
       text-decoration: none;
-      transition: background-color 0.15s, border-color 0.15s;
+      white-space: nowrap;
+      transition: background-color 0.1s, border-color 0.1s;
     }
+
     .btn-primary {
-      background-color: var(--accent);
+      background: var(--ink);
       color: #ffffff;
+      border-color: var(--ink);
     }
-    .btn-primary:hover:not(:disabled) { background-color: var(--accent-hover); }
-    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary:hover:not(:disabled) {
+      background: #27272a;
+    }
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
 
     .btn-emerald {
-      background-color: var(--emerald);
+      background: var(--green);
       color: #ffffff;
+      border-color: var(--green);
     }
-    .btn-emerald:hover:not(:disabled) { background-color: #047857; }
-    .btn-emerald:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-emerald:hover:not(:disabled) {
+      background: #047857;
+    }
+    .btn-emerald:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
 
     .btn-secondary {
-      background-color: var(--bg-surface);
-      color: var(--text-main);
+      background: var(--bg-surface);
+      color: var(--ink);
       border-color: var(--border-strong);
     }
-    .btn-secondary:hover:not(:disabled) { background-color: var(--bg-subtle); }
-
-    .btn-sm {
-      min-block-size: 32px;
-      padding: 5px 12px;
-      font-size: 0.8rem;
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--bg-muted);
+    }
+    .btn-secondary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
-    /* Terminal Console (intentionally crisp dark log pane for contrast) */
-    .terminal {
-      background-color: #0f172a;
-      border: 1px solid #1e293b;
-      border-radius: 8px;
+    .btn-sm {
+      block-size: 28px;
+      padding: 0 10px;
+      font-size: 0.78rem;
+    }
+
+    /* Analyzer Spec Grid (4-column hairline grid) */
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-block-end: 16px;
+      overflow: hidden;
+    }
+
+    .spec-cell {
+      padding: 12px 14px;
+      border-inline-end: 1px solid var(--border);
+    }
+    .spec-cell:last-child {
+      border-inline-end: none;
+    }
+
+    .spec-code {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .spec-name {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    .spec-desc {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      margin-top: 3px;
+      line-height: 1.4;
+    }
+
+    /* Segmented Metric Strip (GitHub / Linear style) */
+    .metric-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-block-end: 16px;
+      overflow: hidden;
+    }
+
+    .metric-cell {
       padding: 14px 16px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.82rem;
-      color: #34d399;
-      block-size: 190px;
+      border-inline-end: 1px solid var(--border);
+    }
+    .metric-cell:last-child {
+      border-inline-end: none;
+    }
+
+    .metric-lbl {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+    }
+
+    .metric-val {
+      font-size: 1.55rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      margin-top: 4px;
+    }
+
+    /* Terminal Output Window */
+    .terminal-window {
+      border: 1px solid var(--term-border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--term-bg);
+      margin-block-end: 16px;
+    }
+
+    .terminal-bar {
+      background: var(--term-bar);
+      border-block-end: 1px solid var(--term-border);
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .terminal-title {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: #a1a1aa;
+    }
+
+    .terminal {
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: #e4e4e7;
+      block-size: 200px;
       overflow-y: auto;
       white-space: pre-wrap;
       line-height: 1.55;
     }
 
-    /* Tables */
-    .table-container {
-      overflow-x: auto;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-    }
-    table {
-      inline-size: 100%;
-      border-collapse: collapse;
-      text-align: left;
-      font-size: 0.88rem;
-    }
-    th {
-      background-color: var(--bg-subtle);
-      padding: 11px 14px;
-      color: var(--text-secondary);
-      font-weight: 600;
-      border-block-end: 1px solid var(--border);
-    }
-    td {
-      padding: 12px 14px;
-      border-block-end: 1px solid var(--border);
-      color: var(--text-main);
-      vertical-align: middle;
-    }
-    tr:last-child td { border-block-end: none; }
-    tbody tr:hover td { background-color: #f8fafc; }
-
-    /* Badges */
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.02em;
-    }
-    .badge-critical { background: var(--red-soft); color: var(--red); border: 1px solid var(--red-border); }
-    .badge-high { background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; }
-    .badge-medium { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
-    .badge-pass { background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald-border); }
-    .badge-review { background: var(--purple-soft); color: var(--purple); border: 1px solid #ddd6fe; }
-
-    /* KPI Stat Grid */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 14px;
-      margin-block-end: 20px;
-    }
-    .stat-card {
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px 18px;
-      box-shadow: var(--shadow-sm);
-    }
-    .stat-lbl {
-      font-size: 0.76rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-    .stat-val {
-      font-size: 1.75rem;
-      font-weight: 700;
-      margin-top: 4px;
-      color: var(--text-main);
-    }
-
-    /* Side-by-Side Before vs After Comparison */
-    .compare-selectors {
-      display: grid;
-      grid-template-columns: 1fr 1fr auto;
-      gap: 16px;
-      align-items: end;
-    }
-    .split-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 20px;
-      align-items: start;
-    }
-    .compare-col {
+    .terminal-footer {
       background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-      box-shadow: var(--shadow-sm);
-    }
-    .compare-col-header {
-      padding: 16px 20px;
-      border-block-end: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-    .compare-col-header.before {
-      background: var(--red-soft);
-      border-block-end-color: var(--red-border);
-    }
-    .compare-col-header.after {
-      background: var(--emerald-soft);
-      border-block-end-color: var(--emerald-border);
-    }
-    .compare-col-body {
-      padding: 18px 20px;
-    }
-    .compare-meta {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      margin-block-end: 14px;
-      word-break: break-all;
-    }
-    .finding-item {
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 12px 14px;
-      margin-block-end: 10px;
-      background: var(--bg-canvas);
-    }
-    .finding-item:last-child { margin-block-end: 0; }
-    .finding-item-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-block-end: 6px;
-    }
-    .finding-element {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      padding: 2px 7px;
-      border-radius: 5px;
-      display: inline-block;
-      margin-block-end: 6px;
-      max-inline-size: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .finding-thumb {
-      margin-top: 8px;
-      max-inline-size: 220px;
-      max-block-size: 72px;
-      border: 1px solid var(--border-strong);
-      border-radius: 6px;
-      display: block;
-    }
-    .verified-item {
-      border: 1px solid var(--emerald-border);
-      background: var(--emerald-soft);
-      border-radius: 9px;
-      padding: 12px 14px;
-      margin-block-end: 10px;
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-    }
-    .verified-item.still-present {
-      border-color: var(--red-border);
-      background: var(--red-soft);
-    }
-    .verified-item.new-issue {
-      border-color: var(--amber-border);
-      background: var(--amber-soft);
-    }
-
-    .success-banner {
-      margin-top: 16px;
-      padding: 14px 18px;
-      background: var(--emerald-soft);
-      border: 1px solid var(--emerald-border);
-      border-radius: 8px;
+      border-block-start: 1px solid var(--border);
+      padding: 10px 14px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -572,38 +750,272 @@
       gap: 12px;
     }
 
+    /* Badges (sharp technical tags) */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 3px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      border: 1px solid transparent;
+    }
+    .badge-critical { background: var(--red-bg); color: var(--red-ink); border-color: var(--red-border); }
+    .badge-high { background: #fff7ed; color: #9a3412; border-color: #fed7aa; }
+    .badge-medium { background: var(--amber-bg); color: var(--amber-ink); border-color: var(--amber-border); }
+    .badge-pass { background: var(--green-bg); color: var(--green-ink); border-color: var(--green-border); }
+    .badge-review { background: var(--purple-bg); color: var(--purple); border-color: var(--purple-border); }
+    .badge-neutral { background: var(--bg-muted); color: var(--ink-secondary); border-color: var(--border-strong); }
+
+    /* Tables */
+    .table-wrap {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+    }
+
+    table {
+      inline-size: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.86rem;
+    }
+
+    th {
+      background: var(--bg-muted);
+      padding: 9px 12px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      border-block-end: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 10px 12px;
+      border-block-end: 1px solid var(--border);
+      color: var(--ink);
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-block-end: none;
+    }
+
+    tbody tr:hover td {
+      background: #fafafa;
+    }
+
+    .url-cell {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ink-secondary);
+      max-inline-size: 320px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Compare / Diff View */
+    .compare-bar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .diff-pane {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .diff-pane-before {
+      border-block-start: 2px solid var(--red);
+    }
+
+    .diff-pane-after {
+      border-block-start: 2px solid var(--green);
+    }
+
+    .diff-pane-header {
+      padding: 11px 14px;
+      background: var(--bg-muted);
+      border-block-end: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .diff-pane-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .diff-pane-body {
+      padding: 14px;
+    }
+
+    .diff-meta {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      padding-block-end: 10px;
+      margin-block-end: 12px;
+      border-block-end: 1px solid var(--border);
+      word-break: break-all;
+    }
+
+    .finding-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-block-end: 8px;
+      background: var(--bg-app);
+    }
+    .finding-item:last-child { margin-block-end: 0; }
+
+    .finding-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-block-end: 5px;
+    }
+
+    .finding-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .finding-element {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--ink-secondary);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 3px;
+      display: inline-block;
+      margin-block-end: 5px;
+      max-inline-size: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .finding-desc {
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+      line-height: 1.45;
+    }
+
+    .finding-thumb {
+      margin-top: 8px;
+      max-inline-size: 220px;
+      max-block-size: 72px;
+      border: 1px solid var(--border-strong);
+      border-radius: 3px;
+      display: block;
+      background: #ffffff;
+    }
+
+    .verified-item {
+      border: 1px solid var(--green-border);
+      background: var(--green-bg);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-block-end: 8px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .verified-item:last-child { margin-block-end: 0; }
+    .verified-item.still-present {
+      border-color: var(--red-border);
+      background: var(--red-bg);
+    }
+    .verified-item.new-issue {
+      border-color: var(--amber-border);
+      background: var(--amber-bg);
+    }
+
     /* Charts */
     .chart-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
-      gap: 20px;
-    }
-    .chart-container {
-      text-align: center;
-      background: var(--bg-canvas);
-      border: 1px solid var(--border);
-      padding: 14px;
-      border-radius: 8px;
-      margin-top: 8px;
-    }
-    .chart-container img {
-      max-inline-size: 100%;
-      block-size: auto;
-      border-radius: 4px;
-      display: block;
-      margin: 0 auto;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
     }
 
-    /* Native Accessible Modal <dialog> */
+    .chart-frame {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .chart-frame-header {
+      padding: 10px 14px;
+      border-block-end: 1px solid var(--border);
+      background: var(--bg-muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .chart-frame-body {
+      padding: 12px;
+      min-block-size: 200px;
+      display: grid;
+      place-items: center;
+      background: #ffffff;
+    }
+
+    .chart-frame-body img {
+      max-inline-size: 100%;
+      block-size: auto;
+      display: block;
+    }
+
+    .empty-state {
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      padding: 28px 20px;
+      text-align: center;
+      color: var(--ink-muted);
+      font-size: 0.88rem;
+    }
+
+    /* Native Report Preview Dialog */
     dialog.report-dialog {
       margin: auto;
-      inline-size: min(94vw, 1180px);
+      inline-size: min(94vw, 1200px);
       block-size: 90dvh;
       border: 1px solid var(--border-strong);
-      border-radius: 14px;
+      border-radius: var(--radius);
       padding: 0;
       background: var(--bg-surface);
-      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.25);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
       overflow: hidden;
     }
     dialog.report-dialog[open] {
@@ -614,24 +1026,23 @@
       overscroll-behavior: contain;
     }
     dialog.report-dialog::backdrop {
-      background: rgba(15, 23, 42, 0.55);
-      backdrop-filter: blur(2px);
+      background: rgba(9, 9, 11, 0.55);
       overflow: hidden;
       overscroll-behavior: contain;
     }
     .dialog-header {
-      padding: 14px 20px;
+      padding: 10px 16px;
       border-block-end: 1px solid var(--border);
-      background: var(--bg-subtle);
+      background: var(--bg-muted);
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
     }
     .dialog-header h2 {
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--text-main);
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--ink);
     }
     .dialog-body {
       flex: 1;
@@ -645,140 +1056,227 @@
       display: block;
     }
 
-    @media (max-width: 960px) {
-      body { grid-template-columns: 1fr; }
-      .sidebar { block-size: auto; position: static; border-inline-end: none; border-block-end: 1px solid var(--border); }
-      .nav-list { flex-direction: row; flex-wrap: wrap; }
-      .nav-btn { inline-size: auto; }
-      .main-content { padding: 20px; }
-      .compare-selectors, .split-grid { grid-template-columns: 1fr; }
+    @media (max-width: 1024px) {
+      .spec-grid, .metric-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .spec-cell, .metric-cell {
+        border-block-end: 1px solid var(--border);
+      }
+      .chart-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 860px) {
+      body {
+        grid-template-columns: 1fr;
+      }
+      .rail {
+        block-size: auto;
+        position: static;
+        border-inline-end: none;
+        border-block-end: 1px solid var(--border);
+      }
+      .nav-list {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+      .nav-btn {
+        inline-size: auto;
+      }
+      .view-header, .view-body {
+        padding-inline: 16px;
+      }
+      .command-input-row {
+        flex-wrap: wrap;
+      }
+      .command-prefix {
+        display: none;
+      }
+      .command-url-input {
+        inline-size: 100%;
+        border-block-end: 1px solid var(--border);
+      }
+      .compare-bar, .split-grid {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main-workspace">Skip to workspace</a>
 
-  <!-- Sidebar -->
-  <aside class="sidebar">
-    <div class="brand">
-      <div class="brand-title">
-        <span class="brand-mark" aria-hidden="true">V</span>
-        <span>VKAT</span>
-        <span class="version-pill">v0.1.0</span>
+  <!-- Left Rail -->
+  <aside class="rail">
+    <div class="rail-header">
+      <div class="brand-row">
+        <div class="brand-id">
+          <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="2.5"></rect>
+            <path d="M7 10h6M11 7l3 3-3 3M17 7v6M7 16h10"></path>
+          </svg>
+          <span>VKAT</span>
+        </div>
+        <span class="version-tag">v0.1.0</span>
       </div>
-      <div class="brand-sub">Verifiable Keyboard-Accessibility Testing</div>
-      <div class="brand-sub" style="font-size: 0.72rem; margin-top: 2px;">Dept. of CSE, Tezpur University</div>
+      <div class="brand-desc">Keyboard Accessibility Runner</div>
     </div>
 
-    <nav aria-label="Primary">
+    <nav class="rail-nav" aria-label="Primary">
+      <div class="nav-group-label">Workflow</div>
       <ul class="nav-list">
         <li>
           <button type="button" class="nav-btn" data-view="scanner" aria-current="page" onclick="switchView('scanner')">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
             <span>Live Scanner</span>
           </button>
         </li>
         <li>
           <button type="button" class="nav-btn" data-view="compare" onclick="switchView('compare')">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="8" height="16" rx="1"></rect><rect x="13" y="4" width="8" height="16" rx="1"></rect></svg>
             <span>Before vs. After</span>
           </button>
         </li>
         <li>
           <button type="button" class="nav-btn" data-view="retest" onclick="switchView('retest')">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
             <span>Retest Hub</span>
           </button>
         </li>
+      </ul>
+
+      <div class="nav-group-label">Records &amp; QA</div>
+      <ul class="nav-list">
         <li>
           <button type="button" class="nav-btn" data-view="history" onclick="switchView('history')">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
             <span>Scan History</span>
           </button>
         </li>
         <li>
           <button type="button" class="nav-btn" data-view="benchmarks" onclick="switchView('benchmarks')">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
             <span>Benchmarks</span>
           </button>
         </li>
       </ul>
     </nav>
 
-    <div class="sidebar-footer">
-      <div><span class="status-dot" aria-hidden="true"></span><strong>Local Engine Ready</strong></div>
-      <div>Browser: Playwright Chromium</div>
-      <div>Supervisor: Dr. Ramesh Vatambeti</div>
+    <div class="rail-footer">
+      <div class="engine-row">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>Chromium Engine Ready</span>
+      </div>
+      <div id="workspace-root-label" class="workspace-path" title="Project workspace">local · sqlite (vkat.db)</div>
+      <div style="font-size: 0.72rem; color: var(--ink-faint);">Dept. of CSE · Tezpur University</div>
     </div>
   </aside>
 
   <!-- Main Workspace -->
-  <main class="main-content">
+  <main id="main-workspace" class="workspace">
 
     <!-- 1. LIVE SCANNER VIEW -->
     <section id="view-scanner" class="view-panel" aria-labelledby="heading-scanner">
-      <div class="header-bar">
+      <header class="view-header">
         <div>
+          <div class="view-eyebrow">VKAT / Scanner</div>
           <h1 id="heading-scanner">Keyboard Accessibility Scanner</h1>
-          <p>Simulate keyboard-only Tab navigation, collect visual evidence, and verify WCAG 2.1/2.2 compliance.</p>
+          <p class="view-subtitle">Drives Chromium with Tab / Shift+Tab / Escape / Enter, records DOM &amp; focus crops, and evaluates WCAG 2.1/2.2 rules.</p>
         </div>
-      </div>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="switchView('compare')">Compare Runs</button>
+      </header>
 
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">Configure &amp; Run Scan</h2>
-        </div>
+      <div class="view-body">
+        <!-- Unified Command Bar -->
+        <div class="command-box">
+          <div class="command-input-row">
+            <label class="command-prefix" for="scan-url">TARGET</label>
+            <input type="url" id="scan-url" class="command-url-input" placeholder="https://example.com or file:///path/to/index.html" value="">
+            <div class="command-steps-wrap">
+              <label for="scan-steps">Steps</label>
+              <input type="number" id="scan-steps" class="command-steps-input tabular" value="25" min="5" max="150">
+            </div>
+            <div class="command-submit-wrap">
+              <button type="button" id="btn-start-scan" class="btn btn-primary btn-sm" onclick="startScan()">Run Scan</button>
+            </div>
+          </div>
 
-        <div class="form-group">
-          <label class="form-label" for="scan-url">Target URL or Local HTML File</label>
-          <input type="url" id="scan-url" class="form-control" placeholder="https://example.com or file:///C:/path/to/page.html" value="file:///C:/Users/yjite/Desktop/project/demo_website/1_buggy_site/index.html">
-
-          <div class="preset-chips" role="group" aria-label="Quick URL presets">
-            <button type="button" class="chip chip-highlight" onclick="setPreset('file:///C:/Users/yjite/Desktop/project/demo_website/1_buggy_site/index.html')">Demo Site: Before (Buggy)</button>
-            <button type="button" class="chip chip-highlight-green" onclick="setPreset('file:///C:/Users/yjite/Desktop/project/demo_website/2_fixed_site/index.html')">Demo Site: After (Fixed)</button>
-            <button type="button" class="chip" onclick="setPreset('https://tezu.samarth.edu.in/index.php/site/login')">Tezpur Samarth Portal</button>
-            <button type="button" class="chip" onclick="setPreset('file:///C:/Users/yjite/Desktop/project/benchmarks/pages/traps/trap_input_loop.html')">Benchmark: Trap Fault</button>
-            <button type="button" class="chip" onclick="setPreset('file:///C:/Users/yjite/Desktop/project/benchmarks/pages/focus_visibility/invisible_outline_none.html')">Benchmark: Invisible Focus</button>
-            <button type="button" class="chip" onclick="setPreset('file:///C:/Users/yjite/Desktop/project/benchmarks/pages/skip_links/missing_skip_link.html')">Benchmark: Missing Skip Link</button>
+          <div class="command-subbar">
+            <div id="preset-chips-container" class="preset-bar" role="group" aria-label="Target presets">
+              <span class="preset-lbl">Presets:</span>
+            </div>
+            <label class="checkbox-label">
+              <input type="checkbox" id="scan-headed">
+              <span>Headed Chromium</span>
+            </label>
           </div>
         </div>
 
-        <div class="form-row">
-          <label class="toggle-wrapper">
-            <input type="checkbox" id="scan-headed" class="toggle-input">
-            <span>Watch live in Chromium (Headed mode)</span>
-          </label>
-
-          <div style="display: flex; align-items: center; gap: 10px; margin-inline-start: auto;">
-            <label class="form-label" style="margin: 0;" for="scan-steps">Max Tab Steps:</label>
-            <input type="number" id="scan-steps" class="form-control" style="inline-size: 88px; min-block-size: 36px; padding: 6px 10px;" value="25" min="5" max="150">
+        <!-- Analyzer Pipeline Spec Strip -->
+        <div class="spec-grid" aria-label="Active analyzers">
+          <div class="spec-cell">
+            <div class="spec-code">WCAG 2.1.2</div>
+            <div class="spec-name">Keyboard Trap</div>
+            <div class="spec-desc">Focus-cycle detection with Shift+Tab and Escape escape probes.</div>
+          </div>
+          <div class="spec-cell">
+            <div class="spec-code">WCAG 2.4.7</div>
+            <div class="spec-name">Focus Visible</div>
+            <div class="spec-desc">Computed CSS, Pillow pixel diff, and occlusion verification.</div>
+          </div>
+          <div class="spec-cell">
+            <div class="spec-code">WCAG 2.4.1</div>
+            <div class="spec-name">Skip Link</div>
+            <div class="spec-desc">Checks early bypass link presence and Enter target transfer.</div>
+          </div>
+          <div class="spec-cell">
+            <div class="spec-code">WCAG 2.4.3</div>
+            <div class="spec-name">Focus Order</div>
+            <div class="spec-desc">Compares 2D visual layout geometry against Tab sequence.</div>
           </div>
         </div>
 
-        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
-          <button type="button" id="btn-start-scan" class="btn btn-primary" onclick="startScan()">
-            Start Keyboard Scan
-          </button>
-          <button type="button" class="btn btn-secondary" onclick="switchView('compare')">
-            Open Before vs. After Comparison
-          </button>
-        </div>
-      </div>
-
-      <div class="card" id="scan-terminal-card" hidden>
-        <div class="card-header">
-          <h2 class="card-title">Live Execution Console</h2>
-          <span id="scan-status-badge" class="badge badge-medium">RUNNING</span>
-        </div>
-        <div id="scan-terminal" class="terminal" aria-live="polite">Waiting for process...</div>
-
-        <div id="scan-success-banner" class="success-banner" hidden>
-          <div>
-            <strong style="color: var(--emerald);">Scan Complete</strong>
-            <div id="scan-summary-text" style="color: var(--text-secondary); font-size: 0.86rem; margin-top: 2px;">Report is ready.</div>
+        <!-- Execution Console -->
+        <div id="scan-terminal-card" class="terminal-window" hidden>
+          <div class="terminal-bar">
+            <span class="terminal-title">stdout · chromium-tab-walker</span>
+            <span id="scan-status-badge" class="badge badge-medium">RUNNING</span>
           </div>
-          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <button type="button" class="btn btn-secondary btn-sm" onclick="sendLastScanToRetest()">Retest After Fix</button>
-            <button type="button" id="btn-open-report" class="btn btn-primary btn-sm" onclick="openCurrentReport()">View Visual Report</button>
+          <div id="scan-terminal" class="terminal" aria-live="polite">Initializing...</div>
+          <div id="scan-success-banner" class="terminal-footer" hidden>
+            <div>
+              <strong style="color: var(--green-ink); font-size: 0.88rem;">Scan Complete</strong>
+              <span id="scan-summary-text" style="color: var(--ink-secondary); font-size: 0.84rem; margin-inline-start: 8px;"></span>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="sendLastScanToRetest()">Retest After Fix</button>
+              <button type="button" id="btn-open-report" class="btn btn-primary btn-sm" onclick="openCurrentReport()">Open Report</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Runs Snapshot -->
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Recent Runs</h2>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="switchView('history')">All History</button>
+          </div>
+          <div style="overflow-x: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Run</th>
+                  <th scope="col">Target</th>
+                  <th scope="col">Steps</th>
+                  <th scope="col">Result</th>
+                  <th scope="col">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="recent-runs-body">
+                <tr><td colspan="5" style="text-align: center; color: var(--ink-muted); padding: 18px;">Loading recent runs...</td></tr>
+              </tbody>
+            </table>
           </div>
         </div>
       </div>
@@ -786,138 +1284,145 @@
 
     <!-- 2. BEFORE VS AFTER COMPARISON VIEW -->
     <section id="view-compare" class="view-panel" hidden aria-labelledby="heading-compare">
-      <div class="header-bar">
+      <header class="view-header">
         <div>
-          <h1 id="heading-compare">Before vs. After Verification View</h1>
-          <p>Side-by-side proof showing faults detected before a fix and verified resolution afterward.</p>
+          <div class="view-eyebrow">VKAT / Diff Verification</div>
+          <h1 id="heading-compare">Before vs. After Verification</h1>
+          <p class="view-subtitle">Compare a baseline run against a retest run using semantic element fingerprints.</p>
         </div>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="loadLatestVerifiedPair()">Load Latest Verified Pair</button>
-      </div>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="loadLatestVerifiedPair()">Load Latest Pair</button>
+      </header>
 
-      <!-- Selector Card -->
-      <div class="card">
-        <div class="compare-selectors">
-          <div>
-            <label class="form-label" for="cmp-before-select">Before Fix (Baseline Buggy Run)</label>
-            <select id="cmp-before-select" class="form-control"></select>
-          </div>
-          <div>
-            <label class="form-label" for="cmp-after-select">After Fix (Retest Run)</label>
-            <select id="cmp-after-select" class="form-control"></select>
-          </div>
-          <button type="button" class="btn btn-primary" onclick="runSideBySideCompare()">Compare Runs</button>
-        </div>
-      </div>
-
-      <!-- KPI Summary -->
-      <div id="cmp-summary-grid" class="stats-grid" hidden>
-        <div class="stat-card" style="border-color: var(--emerald-border); background: var(--emerald-soft);">
-          <div class="stat-lbl" style="color: #065f46;">Verified Fixed</div>
-          <div class="stat-val" id="cmp-fixed-count" style="color: var(--emerald);">0</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-lbl">Still Present</div>
-          <div class="stat-val" id="cmp-still-count" style="color: var(--red);">0</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-lbl">New Faults</div>
-          <div class="stat-val" id="cmp-new-count" style="color: var(--amber);">0</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-lbl">Tab Stops (Before → After)</div>
-          <div class="stat-val" id="cmp-steps-delta" style="font-size: 1.4rem;">-</div>
-        </div>
-      </div>
-
-      <!-- Side-by-Side Split Columns -->
-      <div id="cmp-split-grid" class="split-grid" hidden>
-        <div class="compare-col">
-          <div class="compare-col-header before">
-            <div>
-              <h2 class="card-title" style="color: #991b1b;">Before Fix (Buggy Website)</h2>
-              <span class="badge badge-critical" id="cmp-before-badge">0 Issues</span>
+      <div class="view-body">
+        <div class="panel">
+          <div class="panel-body">
+            <div class="compare-bar">
+              <div>
+                <label class="form-label" for="cmp-before-select">Baseline Run (Before)</label>
+                <select id="cmp-before-select" class="form-control mono"></select>
+              </div>
+              <div>
+                <label class="form-label" for="cmp-after-select">Retest Run (After)</label>
+                <select id="cmp-after-select" class="form-control mono"></select>
+              </div>
+              <button type="button" class="btn btn-primary" onclick="runSideBySideCompare()">Compare</button>
             </div>
-            <button type="button" id="cmp-before-report-btn" class="btn btn-secondary btn-sm">Full Report</button>
-          </div>
-          <div class="compare-col-body">
-            <div class="compare-meta" id="cmp-before-meta"></div>
-            <div id="cmp-before-list"></div>
           </div>
         </div>
 
-        <div class="compare-col">
-          <div class="compare-col-header after">
-            <div>
-              <h2 class="card-title" style="color: #065f46;">After Fix (Verified Retest)</h2>
-              <span class="badge badge-pass" id="cmp-after-badge">PASS</span>
+        <!-- Segmented Metric Bar -->
+        <div id="cmp-summary-grid" class="metric-strip" hidden>
+          <div class="metric-cell">
+            <div class="metric-lbl">Verified Fixed</div>
+            <div class="metric-val" id="cmp-fixed-count" style="color: var(--green);">0</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-lbl">Still Present</div>
+            <div class="metric-val" id="cmp-still-count" style="color: var(--red);">0</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-lbl">New Faults</div>
+            <div class="metric-val" id="cmp-new-count" style="color: var(--amber);">0</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-lbl">Tab Stops (Before -> After)</div>
+            <div class="metric-val" id="cmp-steps-delta">-</div>
+          </div>
+        </div>
+
+        <!-- Side-by-Side Diff Columns -->
+        <div id="cmp-split-grid" class="split-grid" hidden>
+          <div class="diff-pane diff-pane-before">
+            <div class="diff-pane-header">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <h2 class="diff-pane-title">Before Fix</h2>
+                <span class="badge badge-critical" id="cmp-before-badge">0 Issues</span>
+              </div>
+              <button type="button" id="cmp-before-report-btn" class="btn btn-secondary btn-sm">Full Report</button>
             </div>
-            <button type="button" id="cmp-after-report-btn" class="btn btn-secondary btn-sm">Full Report</button>
+            <div class="diff-pane-body">
+              <div class="diff-meta" id="cmp-before-meta"></div>
+              <div id="cmp-before-list"></div>
+            </div>
           </div>
-          <div class="compare-col-body">
-            <div class="compare-meta" id="cmp-after-meta"></div>
-            <div id="cmp-after-list"></div>
+
+          <div class="diff-pane diff-pane-after">
+            <div class="diff-pane-header">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <h2 class="diff-pane-title">After Fix</h2>
+                <span class="badge badge-pass" id="cmp-after-badge">PASS</span>
+              </div>
+              <button type="button" id="cmp-after-report-btn" class="btn btn-secondary btn-sm">Full Report</button>
+            </div>
+            <div class="diff-pane-body">
+              <div class="diff-meta" id="cmp-after-meta"></div>
+              <div id="cmp-after-list"></div>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div id="cmp-empty-state" class="card" style="text-align: center; color: var(--text-muted); padding: 36px;">
-        Select a Before run and an After run above, then click <strong>Compare Runs</strong> to inspect the visual proof.
+        <div id="cmp-empty-state" class="empty-state">
+          Select a baseline run and a retest run above, then click <strong>Compare</strong> to inspect the diff.
+        </div>
       </div>
     </section>
 
     <!-- 3. RETEST HUB VIEW -->
     <section id="view-retest" class="view-panel" hidden aria-labelledby="heading-retest">
-      <div class="header-bar">
+      <header class="view-header">
         <div>
+          <div class="view-eyebrow">VKAT / Retest</div>
           <h1 id="heading-retest">Retest Verification Hub</h1>
-          <p>Compare a modified page against an earlier baseline run using stable semantic element fingerprints.</p>
+          <p class="view-subtitle">Re-run TabWalker against an updated build and classify baseline faults as FIXED, STILL_PRESENT, or NEW.</p>
         </div>
-      </div>
+      </header>
 
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">Run Retest Against Baseline</h2>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="retest-baseline">Baseline Run (Before Fix)</label>
-          <select id="retest-baseline" class="form-control">
-            <option value="">-- Choose a previous run --</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="retest-url">Modified Page URL (After Developer Fix)</label>
-          <input type="url" id="retest-url" class="form-control" placeholder="https://... or file:///..." value="file:///C:/Users/yjite/Desktop/project/demo_website/2_fixed_site/index.html">
-        </div>
-
-        <div class="form-row">
-          <label class="toggle-wrapper">
-            <input type="checkbox" id="retest-headed" class="toggle-input">
-            <span>Watch browser live (Headed mode)</span>
-          </label>
-        </div>
-
-        <button type="button" id="btn-start-retest" class="btn btn-emerald" onclick="startRetest()">
-          Run Retest Verification
-        </button>
-      </div>
-
-      <div class="card" id="retest-terminal-card" hidden>
-        <div class="card-header">
-          <h2 class="card-title">Retest Console</h2>
-          <span id="retest-status-badge" class="badge badge-medium">RUNNING</span>
-        </div>
-        <div id="retest-terminal" class="terminal" aria-live="polite"></div>
-
-        <div id="retest-success-banner" class="success-banner" hidden>
-          <div>
-            <strong style="color: var(--emerald);">Retest Verification Complete</strong>
-            <div id="retest-summary-text" style="color: var(--text-secondary); font-size: 0.86rem; margin-top: 2px;"></div>
+      <div class="view-body">
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Configure Retest Run</h2>
           </div>
-          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <button type="button" class="btn btn-emerald btn-sm" onclick="openLastRetestInCompare()">Compare Side-by-Side</button>
-            <button type="button" id="btn-open-retest-report" class="btn btn-primary btn-sm" onclick="openCurrentRetestReport()">View Verification Report</button>
+          <div class="panel-body">
+            <div class="form-group">
+              <label class="form-label" for="retest-baseline">Baseline Run (Before Fix)</label>
+              <select id="retest-baseline" class="form-control mono">
+                <option value="">-- Choose a previous run --</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="retest-url">Modified Page URL (After Fix)</label>
+              <input type="url" id="retest-url" class="form-control mono" placeholder="https://... or file:///..." value="">
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-top: 16px;">
+              <label class="checkbox-label">
+                <input type="checkbox" id="retest-headed">
+                <span>Headed Chromium</span>
+              </label>
+
+              <button type="button" id="btn-start-retest" class="btn btn-emerald" onclick="startRetest()">
+                Run Retest Verification
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="retest-terminal-card" class="terminal-window" hidden>
+          <div class="terminal-bar">
+            <span class="terminal-title">stdout · retest-comparator</span>
+            <span id="retest-status-badge" class="badge badge-medium">RUNNING</span>
+          </div>
+          <div id="retest-terminal" class="terminal" aria-live="polite"></div>
+          <div id="retest-success-banner" class="terminal-footer" hidden>
+            <div>
+              <strong style="color: var(--green-ink); font-size: 0.88rem;">Retest Complete</strong>
+              <span id="retest-summary-text" style="color: var(--ink-secondary); font-size: 0.84rem; margin-inline-start: 8px;"></span>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-emerald btn-sm" onclick="openLastRetestInCompare()">Compare Side-by-Side</button>
+              <button type="button" id="btn-open-retest-report" class="btn btn-primary btn-sm" onclick="openCurrentRetestReport()">Open Report</button>
+            </div>
           </div>
         </div>
       </div>
@@ -925,20 +1430,21 @@
 
     <!-- 4. SCAN HISTORY VIEW -->
     <section id="view-history" class="view-panel" hidden aria-labelledby="heading-history">
-      <div class="header-bar">
+      <header class="view-header">
         <div>
+          <div class="view-eyebrow">VKAT / Archive</div>
           <h1 id="heading-history">Scan History &amp; Reports</h1>
-          <p>All keyboard audit and retest verification records stored in SQLite (<code>vkat.db</code>).</p>
+          <p class="view-subtitle">Persisted scan and retest runs stored in SQLite (<code class="mono">vkat.db</code>).</p>
         </div>
         <button type="button" class="btn btn-secondary btn-sm" onclick="loadRunsHistory()">Refresh</button>
-      </div>
+      </header>
 
-      <div class="card">
-        <div class="table-container">
+      <div class="view-body">
+        <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th scope="col">Date / Time</th>
+                <th scope="col">Timestamp</th>
                 <th scope="col">Target URL</th>
                 <th scope="col">Status</th>
                 <th scope="col">Findings &amp; Verification</th>
@@ -946,7 +1452,7 @@
               </tr>
             </thead>
             <tbody id="runs-table-body">
-              <tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 28px;">Loading runs...</td></tr>
+              <tr><td colspan="5" style="text-align: center; color: var(--ink-muted); padding: 24px;">Loading runs...</td></tr>
             </tbody>
           </table>
         </div>
@@ -955,68 +1461,59 @@
 
     <!-- 5. BENCHMARKS VIEW -->
     <section id="view-benchmarks" class="view-panel" hidden aria-labelledby="heading-benchmarks">
-      <div class="header-bar">
+      <header class="view-header">
         <div>
+          <div class="view-eyebrow">VKAT / Evaluation</div>
           <h1 id="heading-benchmarks">Evaluation Benchmark Suite</h1>
-          <p>Ground-truth accuracy verification across 24 labelled test pages (12 faults + 12 good twin controls).</p>
+          <p class="view-subtitle">24 labelled HTML test pages (12 deliberate faults paired with 12 good twin controls).</p>
         </div>
-      </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" id="btn-run-bench" class="btn btn-primary btn-sm" onclick="runBenchmark()">Run 24-Case Benchmark</button>
+          <button type="button" id="btn-run-axe" class="btn btn-secondary btn-sm" onclick="runAxeComparison()">Compare vs. axe-core</button>
+        </div>
+      </header>
 
-      <div class="stats-grid">
-        <div class="stat-card">
-          <div class="stat-lbl">Overall Precision</div>
-          <div class="stat-val" style="color: var(--emerald);">100.0%</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-lbl">Overall Recall</div>
-          <div class="stat-val" style="color: var(--accent);">100.0%</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-lbl">Overall F1-Score</div>
-          <div class="stat-val" style="color: var(--purple);">100.0%</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-lbl">False Positives</div>
-          <div class="stat-val" style="color: var(--emerald);">0</div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">Execute Evaluation Suites</h2>
-        </div>
-        <p style="color: var(--text-muted); font-size: 0.9rem; margin-block-end: 16px;">
-          Run the full 24-case ground-truth suite across Keyboard Traps, Focus Visibility, Skip Links, and Focus Order, or compare recall against static <code>axe-core</code>.
-        </p>
-        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-          <button type="button" id="btn-run-bench" class="btn btn-primary" onclick="runBenchmark()">
-            Run 24-Case Benchmark
-          </button>
-          <button type="button" id="btn-run-axe" class="btn btn-secondary" onclick="runAxeComparison()">
-            Compare VKAT vs. axe-core
-          </button>
+      <div class="view-body">
+        <div class="metric-strip">
+          <div class="metric-cell">
+            <div class="metric-lbl">Precision</div>
+            <div class="metric-val" style="color: var(--green);">100.0%</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-lbl">Recall</div>
+            <div class="metric-val">100.0%</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-lbl">F1-Score</div>
+            <div class="metric-val">100.0%</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-lbl">False Positives</div>
+            <div class="metric-val" style="color: var(--green);">0</div>
+          </div>
         </div>
 
-        <div id="bench-terminal-card" hidden style="margin-top: 18px;">
+        <div id="bench-terminal-card" class="terminal-window" hidden>
+          <div class="terminal-bar">
+            <span class="terminal-title">stdout · benchmark-runner</span>
+            <span class="badge badge-neutral">EVALUATION</span>
+          </div>
           <div class="terminal" id="bench-terminal" aria-live="polite"></div>
         </div>
-      </div>
 
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">Empirical Accuracy Visualizations</h2>
-        </div>
         <div class="chart-grid">
-          <div>
-            <h3 style="font-size: 0.9rem; font-weight: 600; color: var(--text-secondary);">Benchmark Accuracy (TP, TN, Precision, Recall, F1)</h3>
-            <div class="chart-container">
-              <img id="img-eval-chart" src="/reports/evaluation_metrics.png" alt="VKAT Evaluation Metrics Chart" onerror="this.hidden=true">
+          <div class="chart-frame">
+            <div class="chart-frame-header">Benchmark Accuracy (TP, TN, Precision, Recall, F1)</div>
+            <div class="chart-frame-body">
+              <img id="img-eval-chart" src="/reports/evaluation_metrics.png" alt="VKAT Evaluation Metrics Chart" onerror="this.hidden=true; this.nextElementSibling.hidden=false;">
+              <div hidden style="color: var(--ink-muted); font-size: 0.84rem;">No evaluation chart generated yet. Click <strong>Run 24-Case Benchmark</strong>.</div>
             </div>
           </div>
-          <div>
-            <h3 style="font-size: 0.9rem; font-weight: 600; color: var(--text-secondary);">Tool Recall Comparison: VKAT vs. axe-core</h3>
-            <div class="chart-container">
-              <img id="img-axe-chart" src="/reports/tool_comparison.png" alt="VKAT vs axe-core Tool Comparison Chart" onerror="this.hidden=true">
+          <div class="chart-frame">
+            <div class="chart-frame-header">Tool Recall Comparison: VKAT vs. axe-core</div>
+            <div class="chart-frame-body">
+              <img id="img-axe-chart" src="/reports/tool_comparison.png" alt="VKAT vs axe-core Tool Comparison Chart" onerror="this.hidden=true; this.nextElementSibling.hidden=false;">
+              <div hidden style="color: var(--ink-muted); font-size: 0.84rem;">No comparison chart generated yet. Click <strong>Compare vs. axe-core</strong>.</div>
             </div>
           </div>
         </div>
@@ -1025,11 +1522,11 @@
 
   </main>
 
-  <!-- Native Accessible Report Preview Dialog -->
+  <!-- Native Report Preview Dialog -->
   <dialog id="report-dialog" class="report-dialog" closedby="any" aria-labelledby="dialog-title">
     <div class="dialog-header">
       <h2 id="dialog-title">VKAT Visual Accessibility Report</h2>
-      <div style="display: flex; gap: 10px; align-items: center;">
+      <div style="display: flex; gap: 8px; align-items: center;">
         <a id="dialog-open-tab" href="#" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Open in New Tab</a>
         <form method="dialog">
           <button type="submit" class="btn btn-primary btn-sm" autofocus>Close</button>
@@ -1047,6 +1544,7 @@
     let lastScanRunId = null;
     let currentRetestReportUrl = null;
     let lastRetestPair = null;
+    let configuredPresets = [];
 
     function escapeHtml(value) {
       return String(value ?? '')
@@ -1074,11 +1572,51 @@
       if (viewId === 'compare') initCompareView();
     }
 
-    function setPreset(url) {
+    function setPreset(url, btnEl = null) {
       document.getElementById('scan-url').value = url;
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
     }
 
-    // Native <dialog> modal with light-dismiss fallback for Safari/older engines
+    async function loadWorkspaceConfig() {
+      try {
+        const resp = await fetch('/api/config');
+        if (!resp.ok) return;
+        const cfg = await resp.json();
+
+        if (cfg.project_root) {
+          const rootEl = document.getElementById('workspace-root-label');
+          rootEl.textContent = cfg.project_root;
+          rootEl.title = cfg.project_root;
+        }
+
+        configuredPresets = cfg.presets || [];
+        const container = document.getElementById('preset-chips-container');
+        if (configuredPresets.length > 0) {
+          const buttonsHtml = configuredPresets.map((p, idx) => {
+            const tagCls = p.tag === 'BUGGY' ? 'tag-buggy' : (p.tag === 'FIXED' ? 'tag-fixed' : '');
+            const activeCls = idx === 0 ? ' active' : '';
+            return `<button type="button" class="preset-btn${activeCls}" data-url="${escapeHtml(p.url)}"><span class="preset-tag ${tagCls}">${escapeHtml(p.tag)}</span><span>${escapeHtml(p.label)}</span></button>`;
+          }).join('');
+          container.innerHTML = '<span class="preset-lbl">Presets:</span>' + buttonsHtml;
+
+          container.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.addEventListener('click', () => setPreset(btn.dataset.url, btn));
+          });
+
+          const scanInput = document.getElementById('scan-url');
+          if (!scanInput.value) scanInput.value = configuredPresets[0].url;
+
+          const retestInput = document.getElementById('retest-url');
+          const fixedPreset = configuredPresets.find(p => p.id === 'demo-fixed');
+          if (!retestInput.value && fixedPreset) retestInput.value = fixedPreset.url;
+        }
+      } catch (e) {
+        console.error('Failed to load workspace config:', e);
+      }
+    }
+
+    // Native <dialog> modal with light-dismiss fallback
     const reportDialog = document.getElementById('report-dialog');
     const reportIframe = document.getElementById('dialog-iframe');
 
@@ -1261,8 +1799,9 @@
                 currentReportUrl = `/reports/${task.result.report_file}`;
                 lastScanRunId = task.result.run_id;
                 document.getElementById('scan-summary-text').textContent =
-                  `Detected ${task.result.issues_count} issue(s) across ${task.result.steps_count} tab stops.`;
+                  `${task.result.issues_count} issue(s) across ${task.result.steps_count} tab stops.`;
                 document.getElementById('scan-success-banner').hidden = false;
+                loadRecentRuns();
               } else {
                 badge.className = 'badge badge-critical';
                 badge.textContent = 'FAILED';
@@ -1276,8 +1815,9 @@
                 currentRetestReportUrl = `/reports/${task.result.report_file}`;
                 lastRetestPair = { before: task.result.baseline_id, after: task.result.run_id };
                 document.getElementById('retest-summary-text').textContent =
-                  `Verification summary: ${task.result.fixed} FIXED, ${task.result.still_present} STILL PRESENT, ${task.result.new} NEW.`;
+                  `${task.result.fixed} FIXED, ${task.result.still_present} STILL PRESENT, ${task.result.new} NEW.`;
                 document.getElementById('retest-success-banner').hidden = false;
+                loadRecentRuns();
               } else {
                 badge.className = 'badge badge-critical';
                 badge.textContent = 'FAILED';
@@ -1289,8 +1829,10 @@
               const axeImg = document.getElementById('img-axe-chart');
               evalImg.src = `/reports/evaluation_metrics.png?t=${Date.now()}`;
               evalImg.hidden = false;
+              evalImg.nextElementSibling.hidden = true;
               axeImg.src = `/reports/tool_comparison.png?t=${Date.now()}`;
               axeImg.hidden = false;
+              axeImg.nextElementSibling.hidden = true;
             }
           }
         } catch (e) {
@@ -1299,7 +1841,7 @@
       }, 700);
     }
 
-    // 4. Before vs After Comparison View
+    // Data Fetching & Formatting
     async function fetchRuns() {
       const resp = await fetch('/api/runs');
       const data = await resp.json();
@@ -1315,6 +1857,52 @@
       return `[${timeStr}] ${r.target_url} — ${label}`;
     }
 
+    function buildIssueBadges(r) {
+      let badges = '';
+      if (r.critical_count > 0) badges += `<span class="badge badge-critical">${r.critical_count} CRIT</span> `;
+      if (r.high_count > 0) badges += `<span class="badge badge-high">${r.high_count} HIGH</span> `;
+      if (r.medium_count > 0) badges += `<span class="badge badge-medium">${r.medium_count} MED</span> `;
+      if (r.review_count > 0) badges += `<span class="badge badge-review">${r.review_count} REV</span> `;
+      if (r.total_issues === 0) badges = '<span class="badge badge-pass">PASS · 0</span>';
+      if (r.retest_summary) {
+        badges += ` <span class="badge badge-pass">${r.retest_summary.fixed} FIXED</span>`;
+      }
+      return badges;
+    }
+
+    async function loadRecentRuns() {
+      const tbody = document.getElementById('recent-runs-body');
+      try {
+        const runs = await fetchRuns();
+        const recent = runs.slice(0, 5);
+        if (recent.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--ink-muted); padding: 18px;">No runs recorded yet. Enter a URL above and click Run Scan.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = recent.map(r => {
+          const shortId = String(r.id || '').slice(0, 8);
+          const reportBtn = r.report_url
+            ? `<button type="button" class="btn btn-secondary btn-sm" data-action="report" data-url="${escapeHtml(r.report_url)}">Report</button>`
+            : '';
+          const compareBtn = r.baseline_run_id
+            ? `<button type="button" class="btn btn-secondary btn-sm" data-action="compare" data-before="${escapeHtml(r.baseline_run_id)}" data-after="${escapeHtml(r.id)}">Diff</button>`
+            : `<button type="button" class="btn btn-secondary btn-sm" data-action="retest" data-id="${escapeHtml(r.id)}" data-target="${escapeHtml(r.target_url)}">Retest</button>`;
+          return `
+            <tr>
+              <td class="mono tabular" style="font-size: 0.78rem; color: var(--ink-muted);">${escapeHtml(shortId)}</td>
+              <td class="url-cell" title="${escapeHtml(r.target_url)}">${escapeHtml(r.target_url)}</td>
+              <td class="mono tabular" style="font-size: 0.8rem;">${escapeHtml(r.total_steps ?? '-')}</td>
+              <td>${buildIssueBadges(r)}</td>
+              <td style="white-space: nowrap; display: flex; gap: 6px;">${reportBtn}${compareBtn}</td>
+            </tr>
+          `;
+        }).join('');
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="5" style="color: var(--red); padding: 16px;">Failed to load runs: ${escapeHtml(err.message)}</td></tr>`;
+      }
+    }
+
+    // 4. Before vs After Comparison View
     async function initCompareView(preBeforeId = null, preAfterId = null) {
       const runs = await fetchRuns();
       const beforeSel = document.getElementById('cmp-before-select');
@@ -1331,7 +1919,6 @@
         return;
       }
 
-      // Auto-load latest retest pair if available
       const latestRetest = runs.find(r => r.baseline_run_id);
       if (latestRetest) {
         beforeSel.value = latestRetest.baseline_run_id;
@@ -1365,11 +1952,10 @@
       document.getElementById('cmp-fixed-count').textContent = data.summary.fixed;
       document.getElementById('cmp-still-count').textContent = data.summary.still_present;
       document.getElementById('cmp-new-count').textContent = data.summary.new;
-      document.getElementById('cmp-steps-delta').textContent = `${data.before.run.total_steps} → ${data.after.run.total_steps}`;
+      document.getElementById('cmp-steps-delta').textContent = `${data.before.run.total_steps} -> ${data.after.run.total_steps}`;
 
-      // Before Column
       document.getElementById('cmp-before-badge').textContent = `${data.before.issues.length} Fault(s)`;
-      document.getElementById('cmp-before-meta').textContent = `${data.before.run.target_url} (Run ${data.before.run.id.slice(0, 8)})`;
+      document.getElementById('cmp-before-meta').textContent = `${data.before.run.target_url} · run:${data.before.run.id.slice(0, 8)}`;
 
       const beforeReportBtn = document.getElementById('cmp-before-report-btn');
       beforeReportBtn.disabled = !data.before.report_url;
@@ -1387,28 +1973,27 @@
             : '';
           return `
             <div class="finding-item">
-              <div class="finding-item-top">
-                <strong>${escapeHtml(issue.title)}</strong>
+              <div class="finding-top">
+                <div class="finding-title">${escapeHtml(issue.title)}</div>
                 <span class="badge ${sevClass}">${escapeHtml(issue.severity)}</span>
               </div>
               <div class="finding-element" title="${escapeHtml(issue.element_summary)}">${escapeHtml(issue.element_summary)}</div>
-              <div style="font-size: 0.84rem; color: var(--text-secondary);">${escapeHtml(issue.description)}</div>
+              <div class="finding-desc">${escapeHtml(issue.description)}</div>
               ${thumbHtml}
             </div>
           `;
         }).join('');
       }
 
-      // After Column
       const afterBadge = document.getElementById('cmp-after-badge');
       if (data.after.issues.length === 0) {
         afterBadge.className = 'badge badge-pass';
-        afterBadge.textContent = 'PASS (0 FAULTS)';
+        afterBadge.textContent = 'PASS · 0';
       } else {
         afterBadge.className = 'badge badge-critical';
         afterBadge.textContent = `${data.after.issues.length} Remaining`;
       }
-      document.getElementById('cmp-after-meta').textContent = `${data.after.run.target_url} (Run ${data.after.run.id.slice(0, 8)})`;
+      document.getElementById('cmp-after-meta').textContent = `${data.after.run.target_url} · run:${data.after.run.id.slice(0, 8)}`;
 
       const afterReportBtn = document.getElementById('cmp-after-report-btn');
       afterReportBtn.disabled = !data.after.report_url;
@@ -1425,9 +2010,9 @@
           return `
             <div class="verified-item ${cls}">
               <span class="badge ${bCls}">${escapeHtml(st.replace('_', ' '))}</span>
-              <div style="font-size: 0.85rem;">
-                <strong style="display: block;">${escapeHtml(res.rule_id)}</strong>
-                <span style="color: var(--text-secondary);">${escapeHtml(res.explanation)}</span>
+              <div style="font-size: 0.84rem;">
+                <strong class="mono" style="display: block; font-size: 0.78rem;">${escapeHtml(res.rule_id)}</strong>
+                <span style="color: var(--ink-secondary);">${escapeHtml(res.explanation)}</span>
               </div>
             </div>
           `;
@@ -1438,60 +2023,53 @@
     // 5. History Table
     async function loadRunsHistory() {
       const tbody = document.getElementById('runs-table-body');
-      tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 28px;">Loading runs...</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--ink-muted); padding: 24px;">Loading runs...</td></tr>';
       try {
         const runs = await fetchRuns();
         if (runs.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 28px;">No scan history yet.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--ink-muted); padding: 24px;">No scan history yet.</td></tr>';
           return;
         }
 
         tbody.innerHTML = runs.map(r => {
           const dateStr = r.timestamp ? new Date(r.timestamp).toLocaleString() : 'N/A';
-          let badges = '';
-          if (r.critical_count > 0) badges += `<span class="badge badge-critical">${r.critical_count} CRITICAL</span> `;
-          if (r.high_count > 0) badges += `<span class="badge badge-high">${r.high_count} HIGH</span> `;
-          if (r.medium_count > 0) badges += `<span class="badge badge-medium">${r.medium_count} MED</span> `;
-          if (r.review_count > 0) badges += `<span class="badge badge-review">${r.review_count} REV</span> `;
-          if (r.total_issues === 0) badges = '<span class="badge badge-pass">PASS (0 FAULTS)</span>';
-
-          if (r.retest_summary) {
-            badges += `<div style="margin-top: 4px;"><span class="badge badge-pass">${r.retest_summary.fixed} FIXED</span></div>`;
-          }
-
           const reportBtn = r.report_url
             ? `<button type="button" class="btn btn-secondary btn-sm" data-action="report" data-url="${escapeHtml(r.report_url)}">Report</button>`
-            : '<span style="color:var(--text-muted);">No Report</span>';
+            : '<span style="color:var(--ink-muted); font-size: 0.78rem;">No Report</span>';
 
           const retestBtn = `<button type="button" class="btn btn-secondary btn-sm" data-action="retest" data-id="${escapeHtml(r.id)}" data-target="${escapeHtml(r.target_url)}">Retest</button>`;
           const compareBtn = r.baseline_run_id
-            ? `<button type="button" class="btn btn-emerald btn-sm" data-action="compare" data-before="${escapeHtml(r.baseline_run_id)}" data-after="${escapeHtml(r.id)}">Before vs After</button>`
+            ? `<button type="button" class="btn btn-emerald btn-sm" data-action="compare" data-before="${escapeHtml(r.baseline_run_id)}" data-after="${escapeHtml(r.id)}">Diff</button>`
             : '';
 
           return `
             <tr>
-              <td style="font-size:0.8rem; color:var(--text-muted); white-space:nowrap;">${escapeHtml(dateStr)}</td>
-              <td style="max-inline-size: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${escapeHtml(r.target_url)}">${escapeHtml(r.target_url)}</td>
+              <td class="mono tabular" style="font-size: 0.76rem; color: var(--ink-muted); white-space: nowrap;">${escapeHtml(dateStr)}</td>
+              <td class="url-cell" title="${escapeHtml(r.target_url)}">${escapeHtml(r.target_url)}</td>
               <td><span class="badge ${r.status === 'completed' ? 'badge-pass' : 'badge-critical'}">${escapeHtml(r.status)}</span></td>
-              <td>${badges}</td>
-              <td style="white-space:nowrap; display: flex; gap: 6px;">${reportBtn}${retestBtn}${compareBtn}</td>
+              <td>${buildIssueBadges(r)}</td>
+              <td style="white-space: nowrap; display: flex; gap: 6px; align-items: center;">${reportBtn}${retestBtn}${compareBtn}</td>
             </tr>
           `;
         }).join('');
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="5" style="color:var(--red); padding:20px;">Failed to load runs: ${escapeHtml(err.message)}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" style="color: var(--red); padding: 20px;">Failed to load runs: ${escapeHtml(err.message)}</td></tr>`;
       }
     }
 
-    // Event delegation for history row buttons (avoids inline URL escaping bugs)
-    document.getElementById('runs-table-body').addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-action]');
-      if (!btn) return;
-      const action = btn.dataset.action;
-      if (action === 'report') openModal(btn.dataset.url);
-      if (action === 'retest') selectAsBaseline(btn.dataset.id, btn.dataset.target);
-      if (action === 'compare') comparePairFromHistory(btn.dataset.before, btn.dataset.after);
-    });
+    function bindRowActions(tbodyId) {
+      document.getElementById(tbodyId).addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        if (action === 'report') openModal(btn.dataset.url);
+        if (action === 'retest') selectAsBaseline(btn.dataset.id, btn.dataset.target);
+        if (action === 'compare') comparePairFromHistory(btn.dataset.before, btn.dataset.after);
+      });
+    }
+
+    bindRowActions('runs-table-body');
+    bindRowActions('recent-runs-body');
 
     async function loadBaselineOptions() {
       const select = document.getElementById('retest-baseline');
@@ -1517,7 +2095,8 @@
     }
 
     // Initialize
-    fetchRuns();
+    loadWorkspaceConfig();
+    loadRecentRuns();
   </script>
 </body>
 </html>
